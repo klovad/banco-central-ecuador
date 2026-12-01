@@ -30,7 +30,7 @@ Comunes desde `ref` (solo lectura): `ref.dim_fecha`, `ref.dim_actividad`, `ref.d
 | Tabla | Grano | Contenido |
 |---|---|---|
 | `dim_cuadro` | cuadro publicado | `codigo_cuadro` (`RESERVAS_INTERNACIONALES`, `RESERVA_MONETARIA_HISTORICA`, `OFERTA_MONETARIA`, `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO`, `BDP_NORMALIZADA`, `PII`, `BIENES`, `DEUDA_EXTERNA_TOTAL`, `DEUDA_EXTERNA_PUBLICA`), título literal, metodología (MBP6, MEMF), unidad publicada, frecuencia, `naturaleza` (`SALDO` o `FLUJO`) y archivo de origen |
-| `dim_rubro` | cuadro × código de rubro | Etiqueta **literal** sin notas al pie, código reconstruido (`I.c.1.2`), `nivel`, `rubro_padre_id`, `orden`, `notas_pie` (los `(2) (3)` separados de la etiqueta) |
+| `dim_rubro` | cuadro × código de rubro | Etiqueta limpia y literal, código reconstruido del prefijo (`1.1`, `III`, `c.1.2`), `nivel`, `rubro_padre_id`, `orden`, `signo` (sale de la fórmula del padre), `notas_pie` (los `(2) (3)` separados de la etiqueta) y `cuadra_con_hijos` (false si el rubro no es la suma de sus componentes, como la base monetaria) |
 | `dim_rama_bce` | rama literal | Las 9 ramas de la IED; `ciiu_codigo` (FK a `ref.dim_actividad`) desde `ref.puente_rama_bce_ciiu` cuando exista (BC-D4); mientras tanto `estado_resolucion = PENDIENTE_PUENTE` |
 | `dim_pais_reportado` | nombre literal | Patrón G12: nombre tal cual, `tipo` (`PAIS`, `REGION`, `AGREGADO`) según la estructura del cuadro, `pais_id` (FK a `ref.dim_pais`) y `estado_resolucion` (`RESUELTA`, `SIN_ALIAS`, `NO_APLICA` para regiones) |
 | `dim_indice_externo` | índice | `ITCER_EFECTIVO`, `ITCER_BILATERAL`, `IPX`, `IPM`, `ITI`, con su año base (ITCER 2018 = 100; IPX/IPM/ITI enero–diciembre 2024 = 100) |
@@ -55,7 +55,8 @@ No se cargan columnas derivadas: variaciones, "% del PIB" (el PIB será de macro
 
 - `vw_reservas_mes`: RILD y composición a fin de mes.
 - `vw_balanza_pagos_trimestre`: cuenta corriente, capital, financiera y errores y omisiones, en columnas.
-- `vw_oferta_monetaria_mes`: especies monetarias, depósitos a la vista, M1, cuasidinero y M2.
+- `vw_oferta_monetaria_mes`: especies monetarias, depósitos a la vista, M1, cuasidinero, M2 y base monetaria.
+- `vw_cuadro_valor`: el hecho con cuadro, rubro, padre y fecha legibles, para consultas ad hoc.
 - `vw_deuda_externa_mes`: saldo público, privado y total.
 - `vw_inversion_directa_ciiu_anual`: IED anual por sección CIIU, para cruzar con `empresas`.
 - `vw_cuadro_vigente`: el último valor publicado de cada rubro.
@@ -77,3 +78,4 @@ Ver `calidad_datos.md`.
 | Fuente | Cuadros | Estado |
 |---|---|---|
 | `reservas` | `RESERVAS_INTERNACIONALES` (mensual 2000-01 a 2026-10 y anual 2000–2025), `RESERVA_MONETARIA_HISTORICA` (anual 1927–1999, mensual 1990–1999, solo en staging) | **Cargada** (2026-11-30): 3.163 valores en consumo, 828 en staging a la espera de `ref.dim_fecha`. Vista `vw_reservas_mes` |
+| `reporte_monetario` | `OFERTA_MONETARIA` (2010-01 a 2026-10), `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO` (2006-01 a 2026-10) | **Cargada** (2026-11-30): 32.760 valores. Vista `vw_oferta_monetaria_mes` |

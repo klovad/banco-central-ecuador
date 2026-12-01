@@ -7,7 +7,7 @@ páginas índice traen los enlaces en el HTML (no hace falta navegador automatiz
 | Prio. | Fuente (`fuentes/<nombre>`) | Archivo | Periodos (al 2026-11-30) | Perfil |
 |---|---|---|---|---|
 | P1 | `reservas` | `informacioneconomica/MonetarioFinanciero/ReservasInternacionales.xlsx`; histórico `Estadisticas/SectorMonFin/RILD/RI.xlsx` | Mensual 2000-01 a 2026-10; anual 1927–2025; histórico mensual 1990-01 a 2014-08 | [`fuentes/bce_reservas.md`](fuentes/bce_reservas.md) — **cargada** |
-| P1 | `reporte_monetario` | `PublicacionesNotas/Catalogo/Coyuntura/s731/BMS_DDMMAAAA.xlsx` | Semanal; series mensuales desde 2006 (M1 desde 2010) | [`fuentes/bce_reporte_monetario.md`](fuentes/bce_reporte_monetario.md) |
+| P1 | `reporte_monetario` | `PublicacionesNotas/Catalogo/Coyuntura/s731/BMS_DDMMAAAA.xlsx` | Semanal; series mensuales desde 2006 (M1 desde 2010) | [`fuentes/bce_reporte_monetario.md`](fuentes/bce_reporte_monetario.md) — **cargada** |
 | P1 | `balanza_pagos` | `Estadisticas/SectorExterno/BalanzaPagos/boletin{NN}/1_BP_Normalizada.xlsx` … `9_Movimiento_Deuda.xlsx` | Trimestral 2016-I a 2026-II (boletín 96) | [`fuentes/bce_balanza_pagos.md`](fuentes/bce_balanza_pagos.md) |
 | P1 | `inversion_directa` | `Estadisticas/SectorExterno/BalanzaPagos/InversionExtranjera/Directa/ID_Rama.xlsx`, `ID_Pais.xlsx` | Anual 2000–2025; trimestral hasta 2026-II | [`fuentes/bce_inversion_directa.md`](fuentes/bce_inversion_directa.md) |
 | P1 | `deuda_externa` | `informacioneconomica/SectorExterno/DeudaExternaTotalMensual.xlsx`, `DeudaExternaPublica.xlsx` | Total mensual 2008-01 a 2026-09; pública anual 1996–2025 y mensual 2000-01 a 2026-09 | [`fuentes/bce_deuda_externa.md`](fuentes/bce_deuda_externa.md) |

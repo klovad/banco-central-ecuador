@@ -55,6 +55,23 @@ de la hoja mensual de `ReservasInternacionales.xlsx` (verificado: 0 meses con di
 mayor a 0,5 musd). No se carga para no duplicar la serie; se compara en cada carga y una
 diferencia sale como aviso. La RMI mensual va al cuadro histórico, junto a la anual.
 
+## BC8. Reporte monetario: solo la serie mensual del último BMS
+
+**Decisión (2026-11-30):** cada `BMS_DDMMAAAA.xlsx` republica la serie mensual completa, así
+que se descarga solo el más reciente de la página índice. Se cargan IMS1.1 (oferta
+monetaria) e IMS3, IMS8 e IMS10 (panoramas). Las columnas semanales del final de los
+panoramas (cortes a una fecha, provisionales) no se cargan: el hecho solo admite
+periodicidades MENSUAL, TRIMESTRAL y ANUAL. Los multiplicadores M1/BM y M2/BM no se cargan
+(BC5). Las hojas de otras sociedades de depósito, captaciones y crédito son de bancos (G14).
+
+## BC9. Signo de un componente: fórmula del padre o regla explícita
+
+**Decisión (2026-11-30):** el signo con que un rubro suma a su padre sale de la fórmula que
+publica el padre (`(c.1.1 - c.1.2)`). Cuando la fuente no la publica, el signo es +1 salvo
+que el parser declare una regla explícita con su evidencia (contrato §2b). Hoy hay una:
+en IMS3, `c.1.2` resta de `c.1` (IMS8 e IMS10 publican esa fórmula y los 250 meses de IMS3
+la cumplen). La regla `BCE_J1` verifica todas las sumas en cada carga.
+
 ## Pendientes (propuesta vigente hasta que el usuario decida)
 
 - **BC-D2. Revisiones:** el hecho guarda el último valor publicado; las revisiones quedan en

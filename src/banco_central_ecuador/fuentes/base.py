@@ -22,6 +22,10 @@ from pathlib import Path
 
 import psycopg
 
+from banco_central_ecuador.nucleo.rechazo import Rechazo
+
+__all__ = ["Archivo", "Fuente", "Rechazo", "ResultadoCarga"]
+
 
 @dataclass(frozen=True)
 class Archivo:
@@ -31,16 +35,6 @@ class Archivo:
     tipo_reporte: str  # archivo lógico dentro de la fuente, p. ej. "establecimiento"
     fecha_corte: date  # a qué fecha corresponden los datos
     destino: Path  # ruta absoluta en data/raw/
-
-
-@dataclass
-class Rechazo:
-    source_file: str
-    fila_num: int
-    motivo: str
-    detalle: str
-    fila: dict
-    tipo_reporte: str = ""
 
 
 @dataclass

@@ -35,9 +35,14 @@ Los cuadros del BCE comparten el mismo formato de presentación (`fuentes/bce_*.
 - `guardar_staging()`: sube rubros y valores a `staging_banco_central.cuadro_rubro` y
   `cuadro_valor` (COPY + CDC).
 
-Falta para las próximas fuentes: trimestres (`I-2016`, `2025 I`, `2025-III (4)`), prefijos
-romanos y por letra (`I.`, `a.`, `c.1.2`), jerarquía por sangría (BdP) y meses en la
-primera columna (`2008 Enero`).
+Con el reporte monetario se agregaron los prefijos romanos y por letra (`I.` → `a.` →
+`c.1.2`; las letras cuelgan del último romano), el signo desde la fórmula del padre (con
+resta e igualdad: `(c.1.1 - c.1.2)`, `(I + II = e + f)`), la marca `(-)` y el salto de
+columnas semanales (fecha en vez de mes). El refresco a consumo es común a todas las
+fuentes de cuadros: `nucleo/cuadro_refresco.sql`, filtrado por `dim_cuadro.fuente`.
+
+Falta para las próximas fuentes: trimestres (`I-2016`, `2025 I`, `2025-III (4)`),
+jerarquía por sangría (BdP) y meses en la primera columna (`2008 Enero`).
 
 ## Portabilidad
 

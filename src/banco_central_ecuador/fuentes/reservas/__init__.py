@@ -20,8 +20,8 @@ import psycopg
 from banco_central_ecuador.config.settings import RAW_DIR
 from banco_central_ecuador.fuentes.base import Archivo, Fuente, ResultadoCarga
 from banco_central_ecuador.fuentes.reservas import parser as p
-from banco_central_ecuador.nucleo import descarga, meta, refresco
-from banco_central_ecuador.nucleo.cuadro import Cuadro, guardar_staging
+from banco_central_ecuador.nucleo import descarga, meta
+from banco_central_ecuador.nucleo.cuadro import Cuadro, guardar_staging, refrescar
 from banco_central_ecuador.nucleo.red import con_reintentos
 
 log = logging.getLogger(__name__)
@@ -32,7 +32,6 @@ ARCHIVOS = {
     "historico_ri": "Estadisticas/SectorMonFin/RILD/RI.xlsx",
 }
 CARPETA = RAW_DIR / "reservas"
-REFRESCO = Path(__file__).with_name("refresco.sql")
 
 
 def _last_modified(url: str) -> date:
@@ -145,5 +144,5 @@ class Reservas(Fuente):
                     + "; ".join(difieren[:5])
                 )
         if cargado or reprocesar:
-            refresco.ejecutar(conn, REFRESCO)
+            refrescar(conn, self.nombre)
         return res
