@@ -72,6 +72,28 @@ que el parser declare una regla explícita con su evidencia (contrato §2b). Hoy
 en IMS3, `c.1.2` resta de `c.1` (IMS8 e IMS10 publican esa fórmula y los 250 meses de IMS3
 la cumplen). La regla `BCE_J1` verifica todas las sumas en cada carga.
 
+## BC10. Cuadros sin códigos: estructura declarada en el parser
+
+**Decisión (2026-12-01):** los cuadros del boletín de balanza de pagos (BdP normalizada,
+PII, bienes) no traen códigos en las etiquetas y su sangría no alcanza para el árbol
+("Adquisición neta de activos financieros" y sus componentes tienen la misma; las filas por
+sector institucional no tienen ninguna). El árbol se declara en el parser, en el orden de la
+hoja, con código, padre y signo (`nucleo/estructura.py`). El lector exige que cada fila
+coincida con la línea esperada: un cambio de presentación hace fallar la carga en vez de
+cargar rubros mal colgados. Los signos siguen las identidades del MBP6 y `BCE_J1` las
+verifica en cada carga.
+
+- El BCE publica estos archivos con caracteres dañados (`Cr�dito`, U+FFFD). Se guarda la
+  etiqueta declarada, con su ortografía; para comparar, cada U+FFFD vale por un carácter.
+- Códigos: siglas de la cuenta (`CC.IP.CR.REN.OI`) y del sector institucional como sufijo
+  (`.BC`, `.SCD`, `.GG`, `.OS`).
+- BIENES y SERVICIOS se publican como bloques aparte de BIENES Y SERVICIOS, que ya se abre
+  en exportaciones e importaciones: son raíces propias y `BDP_I2` verifica que sumen.
+- En BIENES, las importaciones y los bienes de consumo no se explican completos con los
+  componentes publicados: `cuadra_con_hijos = false`, sin deducir el faltante (G7).
+- Una fila sin etiqueta que solo trae ceros se salta (PII, fila 79 del boletín 96); con
+  algún valor distinto de cero va a rechazo.
+
 ## Pendientes (propuesta vigente hasta que el usuario decida)
 
 - **BC-D2. Revisiones:** el hecho guarda el último valor publicado; las revisiones quedan en

@@ -8,10 +8,8 @@ si el archivo nuevo es idéntico al del corte anterior, se descarta y se usa el 
 
 from __future__ import annotations
 
-import email.utils
 import logging
 import shutil
-import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -22,7 +20,6 @@ from banco_central_ecuador.fuentes.base import Archivo, Fuente, ResultadoCarga
 from banco_central_ecuador.fuentes.reservas import parser as p
 from banco_central_ecuador.nucleo import descarga, meta
 from banco_central_ecuador.nucleo.cuadro import Cuadro, guardar_staging, refrescar
-from banco_central_ecuador.nucleo.red import con_reintentos
 
 log = logging.getLogger(__name__)
 
@@ -32,14 +29,6 @@ ARCHIVOS = {
     "historico_ri": "Estadisticas/SectorMonFin/RILD/RI.xlsx",
 }
 CARPETA = RAW_DIR / "reservas"
-
-
-def _last_modified(url: str) -> date:
-    req = urllib.request.Request(url, method="HEAD", headers=descarga.UA)
-    with con_reintentos(
-        lambda: urllib.request.urlopen(req, timeout=60), f"HEAD {url}"
-    ) as r:
-        return email.utils.parsedate_to_datetime(r.headers["Last-Modified"]).date()
 
 
 def _ultimo_en_disco(nombre: str, antes_de: Path | None = None) -> Path | None:
@@ -68,7 +57,7 @@ class Reservas(Fuente):
                     out.append(Archivo(BASE + ruta_url, tipo,
                                        date.fromisoformat(ruta.parent.name), ruta))  # fmt: skip
                 continue
-            fc = _last_modified(BASE + ruta_url)
+            fc = descarga.last_modified(BASE + ruta_url)
             out.append(
                 Archivo(BASE + ruta_url, tipo, fc, CARPETA / fc.isoformat() / nombre)
             )

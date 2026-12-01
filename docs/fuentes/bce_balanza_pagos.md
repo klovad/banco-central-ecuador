@@ -30,6 +30,23 @@
   en el exterior).
 - **Revisiones:** cada boletín revisa trimestres anteriores.
 
+## Implementación (2026-12-01)
+
+- Fuente `balanza_pagos` (`src/banco_central_ecuador/fuentes/balanza_pagos/`), lector
+  `nucleo/estructura.py` y migración `sql/06_balanza_pagos.sql`.
+- Descubre el último boletín en la página índice (`boletin<NN>`) y baja `1_BP_Normalizada`,
+  `3_Posicion_Inversion_internacional` y `4_Bienes` a `data/raw/balanza_pagos/boletin<NN>/`.
+  `numero_publicacion` = "Boletín NN"; fecha de publicación = `Last-Modified`.
+- La nota "(1) Datos provisionales" no marca qué periodos lo son: `estado_cifra` queda con
+  el valor por defecto y no se infiere.
+- El árbol de cada cuadro está declarado en el parser (BC10). Primera carga: 145 rubros en
+  la BdP normalizada, 66 en la PII y 45 en bienes; 13.034 valores.
+- Hallazgos: todas las identidades se cumplen; en bienes, las importaciones superan a
+  SENAE + ajustes en 0 a 175 musd y los bienes de consumo a no duraderos + duraderos en
+  todos los periodos (componentes no publicados). Las remesas de la BdP coinciden con
+  `hogares.fact_remesas_mes`. Los activos de reserva de la PII no coinciden con la RI de
+  `reservas` (conceptos distintos).
+
 ## Para el modelo
 
 - Cuadros `BDP_NORMALIZADA` (flujo), `PII` (saldo) y `BIENES` (flujo) en `fact_cuadro_periodo`,

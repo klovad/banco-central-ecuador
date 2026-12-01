@@ -78,4 +78,5 @@ Ver `calidad_datos.md`.
 | Fuente | Cuadros | Estado |
 |---|---|---|
 | `reservas` | `RESERVAS_INTERNACIONALES` (mensual 2000-01 a 2026-10 y anual 2000–2025), `RESERVA_MONETARIA_HISTORICA` (anual 1927–1999, mensual 1990–1999, solo en staging) | **Cargada** (2026-11-30): 3.163 valores en consumo, 828 en staging a la espera de `ref.dim_fecha`. Vista `vw_reservas_mes` |
+| `balanza_pagos` | `BDP_NORMALIZADA`, `PII`, `BIENES` (trimestral 2016-I a 2026-II y anual 2016–2025, boletín 96) | **Cargada** (2026-12-01): 13.034 valores. Vista `vw_balanza_pagos_trimestre` |
 | `reporte_monetario` | `OFERTA_MONETARIA` (2010-01 a 2026-10), `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO` (2006-01 a 2026-10) | **Cargada** (2026-11-30): 32.760 valores. Vista `vw_oferta_monetaria_mes` |

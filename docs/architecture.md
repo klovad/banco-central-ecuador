@@ -41,8 +41,16 @@ resta e igualdad: `(c.1.1 - c.1.2)`, `(I + II = e + f)`), la marca `(-)` y el sa
 columnas semanales (fecha en vez de mes). El refresco a consumo es común a todas las
 fuentes de cuadros: `nucleo/cuadro_refresco.sql`, filtrado por `dim_cuadro.fuente`.
 
-Falta para las próximas fuentes: trimestres (`I-2016`, `2025 I`, `2025-III (4)`),
-jerarquía por sangría (BdP) y meses en la primera columna (`2008 Enero`).
+## Cuadros sin códigos: estructura declarada
+
+`nucleo/estructura.py` (con la balanza de pagos, BC10) lee cuadros cuyas etiquetas no traen
+código: el parser declara la lista de líneas esperadas (código, padre, signo) en el orden de
+la hoja y el lector exige que cada fila coincida, ignorando tildes, notas, numeración y los
+U+FFFD de la fuente. Las filas por sector institucional que siguen a una línea marcada se
+vuelven sus componentes (`.BC`, `.SCD`, `.GG`, `.OS`). Interpreta años y trimestres
+(`I-2016`, `2025 I`, `2025-I`) en cualquier orden de columnas.
+
+Falta para las próximas fuentes: meses en la primera columna (`2008 Enero`).
 
 ## Portabilidad
 

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import email.utils
 import logging
 import shutil
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 from banco_central_ecuador.nucleo.red import con_reintentos
@@ -41,6 +43,15 @@ def existe(url: str) -> bool:
         if e.code == 404:
             return False
         raise
+
+
+def last_modified(url: str) -> date:
+    """Fecha `Last-Modified` del servidor (fecha de publicación del archivo)."""
+    req = urllib.request.Request(url, method="HEAD", headers=UA)
+    with con_reintentos(
+        lambda: urllib.request.urlopen(req, timeout=60), f"HEAD {url}"
+    ) as r:
+        return email.utils.parsedate_to_datetime(r.headers["Last-Modified"]).date()
 
 
 def bajar(url: str, destino: Path, timeout: int = 1800) -> Path:

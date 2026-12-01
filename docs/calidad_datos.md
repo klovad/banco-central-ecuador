@@ -30,6 +30,12 @@ estaba); **WARN** publica y registra (contrato §5, G8).
 | `RM_F1` | Frescura: el último mes del reporte monetario tiene menos de 75 días | WARN | `04` |
 | `RM_K1` | Cada mes de los panoramas tiene sus tres grandes rubros (I, II, III) | ERROR | `04` |
 | `RM_I1` | Panoramas: I + II = III en cada mes, ±1 musd | WARN | `05` |
+| `BDP_K1` | Cada periodo de la BdP normalizada tiene CC, CK, CF y EO | ERROR | `06` |
+| `BDP_I1` | Cuenta corriente + cuenta de capital − cuenta financiera + errores y omisiones = 0, ±1 musd | WARN | `06` |
+| `BDP_I2` | Bienes + servicios = bienes y servicios, ±0,5 musd | WARN | `06` |
+| `BDP_C1` | Exportaciones, importaciones y saldo del cuadro de bienes = los de la BdP normalizada, ±0,5 musd | WARN | `06` |
+| `BDP_F1` | Frescura: el último trimestre de la BdP tiene menos de 200 días | WARN | `06` |
+| `REM_X1` | Desde 2025-T1, en trimestres completos: remesas de trabajadores de la BdP (crédito y débito) = suma de los 3 meses en `hogares.fact_remesas_mes` (`tipo_transaccion` RECIBIDAS y ENVIADAS), ±0,5 musd. Solo lectura sobre hogares | WARN | `06` |
 
 Además, la fuente `reservas` compara la RILD de `RI.xlsx` con el total RI y deja un aviso
 si difieren (BC7).
@@ -41,13 +47,19 @@ encontró 250 meses en que `c.1` de IMS3 no cuadraba: la fuente no publica su f�
 resolvió con la regla explícita BC9. Las reservas del panorama del BCE coinciden con las de
 la fuente `reservas` en todos los meses (`RI_C1`).
 
+**Balanza de pagos (2026-12-01):** todas en 0. Las sumas de los tres cuadros cuadran en
+todos los periodos (`BCE_J1`), salvo dos rubros de BIENES marcados como que no cuadran
+(BC10); los trimestres suman el año (`BCE_T2`) y la PII anual es igual al IV trimestre
+(`BCE_T1`). Las remesas coinciden al centavo con hogares en los 4 trimestres completos que
+hay (2025-III a 2026-II). Se probó comparar los activos de reserva de la PII con la RI de
+`reservas` y **no es una identidad**: difieren de −645 a +11 musd según el trimestre (MBP6
+frente a la definición monetaria del BCE), así que no quedó como regla.
+
 ## Reglas pendientes (con su fuente)
 
 | Código | Regla | Severidad |
 |---|---|---|
-| `BDP_I1` | Cuenta corriente + cuenta de capital − cuenta financiera + errores y omisiones = 0 | WARN |
 | `DEU_I1` | Deuda pública anual: saldo final = saldo inicial + desembolsos − amortizaciones + ajustes | WARN |
 | `IED_C1` | La suma de ramas y la de países (solo `tipo = PAIS`) coinciden con la IED de la BdP | WARN |
 | `ITI_C1` | ITI ≈ IPX / IPM × 100 (±0,5) | WARN |
-| `REM_X1` | Solo desde 2025-T1: el crédito de remesas de la BdP coincide con la suma de los 3 meses del trimestre en `hogares.fact_remesas_mes` con `descr_tipo_transaccion = RECIBIDAS`; el débito, con `ENVIADAS`. Solo lectura sobre hogares | WARN |
 | `GEO_P1` | El % de países reportados con estado distinto de `RESUELTA` (sin contar regiones) no sube entre corridas | WARN |
