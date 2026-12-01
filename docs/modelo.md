@@ -29,7 +29,7 @@ Comunes desde `ref` (solo lectura): `ref.dim_fecha`, `ref.dim_actividad`, `ref.d
 
 | Tabla | Grano | Contenido |
 |---|---|---|
-| `dim_cuadro` | cuadro publicado | `codigo_cuadro` (`RESERVAS_MENSUAL`, `RESERVAS_HISTORICA`, `OFERTA_MONETARIA`, `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO`, `BDP_NORMALIZADA`, `PII`, `BIENES`, `DEUDA_EXTERNA_TOTAL`, `DEUDA_EXTERNA_PUBLICA`), título literal, metodología (MBP6, MEMF), unidad publicada, frecuencia, `naturaleza` (`SALDO` o `FLUJO`) y archivo de origen |
+| `dim_cuadro` | cuadro publicado | `codigo_cuadro` (`RESERVAS_INTERNACIONALES`, `RESERVA_MONETARIA_HISTORICA`, `OFERTA_MONETARIA`, `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO`, `BDP_NORMALIZADA`, `PII`, `BIENES`, `DEUDA_EXTERNA_TOTAL`, `DEUDA_EXTERNA_PUBLICA`), título literal, metodología (MBP6, MEMF), unidad publicada, frecuencia, `naturaleza` (`SALDO` o `FLUJO`) y archivo de origen |
 | `dim_rubro` | cuadro × código de rubro | Etiqueta **literal** sin notas al pie, código reconstruido (`I.c.1.2`), `nivel`, `rubro_padre_id`, `orden`, `notas_pie` (los `(2) (3)` separados de la etiqueta) |
 | `dim_rama_bce` | rama literal | Las 9 ramas de la IED; `ciiu_codigo` (FK a `ref.dim_actividad`) desde `ref.puente_rama_bce_ciiu` cuando exista (BC-D4); mientras tanto `estado_resolucion = PENDIENTE_PUENTE` |
 | `dim_pais_reportado` | nombre literal | Patrón G12: nombre tal cual, `tipo` (`PAIS`, `REGION`, `AGREGADO`) según la estructura del cuadro, `pais_id` (FK a `ref.dim_pais`) y `estado_resolucion` (`RESUELTA`, `SIN_ALIAS`, `NO_APLICA` para regiones) |
@@ -70,3 +70,10 @@ Ver `calidad_datos.md`.
 |---|---|---|
 | `ref.dim_pais` + `ref.alias_pais` | **Pedido conjunto con hogares:** ISO 3166-1 numérico y alfa-3, nombre en español, y alias de nombres en español del BCE | IED por país, ITCER bilateral (y remesas en hogares) |
 | `ref.puente_rama_bce_ciiu` | Las 9 ramas de la IED del BCE → sección CIIU 4 (BC-D4) | IED por rama |
+| `ref.dim_fecha` desde 1927-01-01 | Hoy empieza en 2000-01-01. La historia anterior (reservas 1927–1999, deuda pública desde 1996) queda en staging hasta entonces (BC6, regla `BCE_F1`) | reservas, deuda externa |
+
+## 7. Estado de implementación
+
+| Fuente | Cuadros | Estado |
+|---|---|---|
+| `reservas` | `RESERVAS_INTERNACIONALES` (mensual 2000-01 a 2026-10 y anual 2000–2025), `RESERVA_MONETARIA_HISTORICA` (anual 1927–1999, mensual 1990–1999, solo en staging) | **Cargada** (2026-11-30): 3.163 valores en consumo, 828 en staging a la espera de `ref.dim_fecha`. Vista `vw_reservas_mes` |

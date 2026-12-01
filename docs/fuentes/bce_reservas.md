@@ -25,8 +25,19 @@
 - El archivo parece no actualizarse después de 2014: la serie vigente es la de
   `ReservasInternacionales.xlsx`.
 
-## Para el modelo
+## Implementación (2026-11-30)
 
-- Cuadros `RESERVAS_MENSUAL` y `RESERVAS_HISTORICA` en `fact_cuadro_periodo` (saldo, fin de mes).
-- RMI y RILD son conceptos distintos: rubros distintos, no una sola serie empalmada.
-- No hay una serie diaria pública en este archivo ⚠️; si se necesita, buscarla en otra página del BCE.
+- Fuente `reservas` (`src/banco_central_ecuador/fuentes/reservas/`), migración `sql/03_reservas.sql`.
+- Cuadro `RESERVAS_INTERNACIONALES`: hojas mensual y anual 2000-…, rubros `1`, `1.1`–`1.3`,
+  `2`–`6` y el total `RI`. Las hojas se buscan por prefijo (`Mensual`, `Anual 2000`) porque
+  el nombre cambia cada mes.
+- Cuadro `RESERVA_MONETARIA_HISTORICA`: hoja 1927–1999 (RMI neta, activos `A.*`, pasivos
+  `P.*` con signo −1) y la RMI mensual 1990–1999 de `RI.xlsx`. Queda en staging hasta que
+  `ref.dim_fecha` cubra esos años (BC6).
+- La RILD de `RI.xlsx` no se carga (BC7): coincide con el total RI en los 176 meses.
+- **`Last-Modified`:** `ReservasInternacionales.xlsx` = 2026-11-05; `RI.xlsx` cambia de
+  fecha aunque su contenido no cambie. La descarga compara el sha256 con el corte anterior
+  y descarta la copia si es idéntica.
+- Celdas vacías (ALADI desde 2021, SUCRE fuera de 2013–2020) no generan fila: en
+  `vw_reservas_mes` salen NULL.
+- No hay una serie diaria pública en estos archivos ⚠️.

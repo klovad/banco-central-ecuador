@@ -24,15 +24,20 @@ contenido.bce.fin.ec  (páginas índice HTML → enlaces .xlsx directos)
 
 ## Pieza común a casi todas las fuentes: lector de cuadros jerárquicos
 
-Los cuadros del BCE comparten el mismo formato de presentación (`fuentes/bce_*.md`). Se
-propone un solo lector en `nucleo/cuadro.py` que reciba la hoja y devuelva filas
-`(rubro, nivel, padre, periodo, periodicidad, valor, notas)`:
+Los cuadros del BCE comparten el mismo formato de presentación (`fuentes/bce_*.md`).
+`nucleo/cuadro.py` (implementado con reservas) tiene:
 
-1. Encuentra la fila de encabezado de periodos (una o dos filas: año y mes o trimestre).
-2. Interpreta cada etiqueta de periodo a `fecha_id` y periodicidad, quitando notas `(n)`.
-3. Para cada fila con números, toma la etiqueta de la primera celda de texto no vacía y
-   deduce el nivel de la sangría o del prefijo (`I.`, `a.`, `c.1.2`, `1.1`).
-4. Descarta filas de notas, fuente y letras de fórmula.
+- `leer_ancho()`: encuentra la fila de años (celdas combinadas: el año solo en la primera
+  columna) y, si la siguiente trae `Ene…Dic`, la lee como mensual; para cada fila con
+  números toma la **última** etiqueta con texto (el BCE repite la del padre en la columna
+  anterior), separa fórmulas `(1.1+1.2)` y notas `(***)`, y deduce código, nivel y padre
+  del prefijo (`1.`, `1.1`). Los totales (`RI`) se pasan por parámetro y son el nivel 0.
+- `guardar_staging()`: sube rubros y valores a `staging_banco_central.cuadro_rubro` y
+  `cuadro_valor` (COPY + CDC).
+
+Falta para las próximas fuentes: trimestres (`I-2016`, `2025 I`, `2025-III (4)`), prefijos
+romanos y por letra (`I.`, `a.`, `c.1.2`), jerarquía por sangría (BdP) y meses en la
+primera columna (`2008 Enero`).
 
 ## Portabilidad
 

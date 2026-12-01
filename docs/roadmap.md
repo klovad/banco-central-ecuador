@@ -15,10 +15,11 @@ Alcance: el BCE como agente y el país frente al resto del mundo. Lo global est�
 - [x] Perfil real de las fuentes P1 y P2 en `docs/fuentes/` (2026-11-30).
 - [x] Dominio aprobado (G14) y modelo en `docs/modelo.md`.
 - [ ] Decisiones BC-D2 a BC-D4.
-- [ ] Pedidos a empresas-ecuador: `ref.dim_pais` + `ref.alias_pais` (conjunto con hogares) y `ref.puente_rama_bce_ciiu`.
-- [ ] `nucleo/cuadro.py`: lector de cuadros jerárquicos (ver `architecture.md`).
-- [ ] `sql/02`: dimensiones y hechos del modelo.
-- [ ] Implementación, en orden: reservas → reporte monetario → balanza de pagos → deuda externa → inversión directa.
+- [ ] Pedidos a empresas-ecuador: `ref.dim_pais` + `ref.alias_pais` (conjunto con hogares), `ref.puente_rama_bce_ciiu` y `ref.dim_fecha` desde 1927.
+- [x] `nucleo/cuadro.py`: lector de cuadros jerárquicos, con tests (2026-11-30).
+- [x] `sql/02`: `dim_cuadro`, `dim_rubro`, `fact_cuadro_periodo`, staging genérico y reglas comunes (2026-11-30).
+- [x] **Reservas** (`sql/03`, `fuentes/reservas/`): cargada; `vw_reservas_mes` (2026-11-30).
+- [ ] Reporte monetario → balanza de pagos → deuda externa → inversión directa.
 
 ## Fase 2
 
