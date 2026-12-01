@@ -1,0 +1,28 @@
+# Hoja de ruta
+
+Alcance: el BCE como agente y el país frente al resto del mundo. Lo global está en
+`../economia-ecuador-docs/`.
+
+## Fase 0: esqueleto
+
+- [x] Esqueleto desde hogares-ecuador (plantilla empresas-ecuador): `uv`, ruff, pytest, CLI (`fuentes`, `migrate`, `actualizar`) y `nucleo/` (2026-11-30).
+- [x] `sql/01`: esquemas `meta_banco_central`, `staging_banco_central` y `banco_central`, con la cuarentena `staging_banco_central.rechazo`, aplicado en la base compartida. `marts_lectura` solo ve `banco_central` (2026-11-30).
+- [x] Tests: ninguna migración escribe en `ref` ni en los esquemas de bancos.
+- [ ] CI (lint + test).
+
+## Fase 1: fuentes P1
+
+- [x] Perfil real de las fuentes P1 y P2 en `docs/fuentes/` (2026-11-30).
+- [x] Dominio aprobado (G14) y modelo en `docs/modelo.md`.
+- [ ] Decisiones BC-D2 a BC-D4.
+- [ ] Pedidos a empresas-ecuador: `ref.dim_pais` + `ref.alias_pais` (conjunto con hogares) y `ref.puente_rama_bce_ciiu`.
+- [ ] `nucleo/cuadro.py`: lector de cuadros jerárquicos (ver `architecture.md`).
+- [ ] `sql/02`: dimensiones y hechos del modelo.
+- [ ] Implementación, en orden: reservas → reporte monetario → balanza de pagos → deuda externa → inversión directa.
+
+## Fase 2
+
+- [ ] Tipo de cambio real y precios de comercio exterior.
+- [ ] Resto del boletín de BdP (servicios, ingreso primario y secundario, financiamiento excepcional, movimiento de deuda) y deuda externa privada.
+- [ ] Divisas negociadas y balanza comercial por países (HTML).
+- [ ] Vistas `llm.*` para el asistente.

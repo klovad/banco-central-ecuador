@@ -1,0 +1,72 @@
+# Modelo de datos: dominio Banco Central
+
+**Estado:** dominio **aprobado** el 2026-11-30 (decisión global G14). Las decisiones BC-D2
+a BC-D4 siguen abiertas (`decisiones.md`); el modelo usa la propuesta de cada una. Todavía
+no hay DDL de negocio: solo `sql/01` (esquemas y control).
+
+Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
+(`../economia-ecuador-docs/contrato_integracion.md`).
+
+## 1. Alcance
+
+| Bloque | Fuentes | Tabla de consumo |
+|---|---|---|
+| El BCE como agente | Reservas internacionales (mensual 2000–oct-2026; histórica 1927–2014) | `fact_cuadro_periodo` |
+| | Reporte monetario semanal: oferta monetaria, panorama del BCE, panorama monetario, panorama financiero | `fact_cuadro_periodo` |
+| El país frente al resto del mundo | Balanza de pagos, posición de inversión internacional, bienes | `fact_cuadro_periodo` |
+| | Deuda externa total y pública | `fact_cuadro_periodo` |
+| | Inversión directa por rama y por país | `fact_inversion_directa_rama`, `fact_inversion_directa_pais` |
+| | Tipo de cambio real, precios de comercio exterior | `fact_indice_externo_mes` |
+
+**Fuera de alcance (G14):** tasas de interés y sistema financiero (hojas IMS4–IMS7, IMS9,
+IMS11–IMS14 del reporte monetario) → bancos; remesas parroquiales, IPC y salarios de la
+IEM → hogares; cuentas nacionales → macro.
+
+## 2. Dimensiones
+
+Comunes desde `ref` (solo lectura): `ref.dim_fecha`, `ref.dim_actividad`, `ref.dim_pais`
+(pedido conjunto con hogares, con `ref.alias_pais`).
+
+| Tabla | Grano | Contenido |
+|---|---|---|
+| `dim_cuadro` | cuadro publicado | `codigo_cuadro` (`RESERVAS_MENSUAL`, `RESERVAS_HISTORICA`, `OFERTA_MONETARIA`, `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO`, `BDP_NORMALIZADA`, `PII`, `BIENES`, `DEUDA_EXTERNA_TOTAL`, `DEUDA_EXTERNA_PUBLICA`), título literal, metodología (MBP6, MEMF), unidad publicada, frecuencia, `naturaleza` (`SALDO` o `FLUJO`) y archivo de origen |
+| `dim_rubro` | cuadro × código de rubro | Etiqueta **literal** sin notas al pie, código reconstruido (`I.c.1.2`), `nivel`, `rubro_padre_id`, `orden`, `notas_pie` (los `(2) (3)` separados de la etiqueta) |
+| `dim_rama_bce` | rama literal | Las 9 ramas de la IED; `ciiu_codigo` (FK a `ref.dim_actividad`) desde `ref.puente_rama_bce_ciiu` cuando exista (BC-D4); mientras tanto `estado_resolucion = PENDIENTE_PUENTE` |
+| `dim_pais_reportado` | nombre literal | Patrón G12: nombre tal cual, `tipo` (`PAIS`, `REGION`, `AGREGADO`) según la estructura del cuadro, `pais_id` (FK a `ref.dim_pais`) y `estado_resolucion` (`RESUELTA`, `SIN_ALIAS`, `NO_APLICA` para regiones) |
+| `dim_indice_externo` | índice | `ITCER_EFECTIVO`, `ITCER_BILATERAL`, `IPX`, `IPM`, `ITI`, con su año base (ITCER 2018 = 100; IPX/IPM/ITI enero–diciembre 2024 = 100) |
+
+## 3. Hechos
+
+Todas llevan `source_file`, `fecha_carga`, `estado_cifra` (`provisional` cuando la fuente
+marca "(1) Datos provisionales" o una nota sobre el periodo; si no, `definitiva`) y
+`fecha_publicacion`. El trimestre usa el último día del trimestre; el año, el 31-dic.
+
+| Tabla | Grano | Medidas | Notas |
+|---|---|---|---|
+| `fact_cuadro_periodo` | `fecha_id` × `rubro_id` × `periodicidad` (`MENSUAL`, `TRIMESTRAL`, `ANUAL`) | `valor_musd` | Un hecho para todos los reportes jerárquicos. Guarda **todas** las periodicidades que publica la fuente (la BdP trae trimestres y años) y la calidad verifica que cuadren. `numero_publicacion` = boletín (BdP: 96) o fecha del reporte semanal |
+| `fact_inversion_directa_rama` | `fecha_id` × `periodicidad` × `rama_bce_id` | `flujo_neto_musd` | La fuente publica **miles** de USD: se divide entre 1.000 al cargar y se anota en el `COMMENT` |
+| `fact_inversion_directa_pais` | `fecha_id` × `periodicidad` × `pais_reportado_id` | `flujo_neto_musd` | Igual. Las regiones quedan con su `tipo` para no sumarlas dos veces |
+| `fact_indice_externo_mes` | `fecha_id` × `indice_externo_id` × `pais_reportado_id` | `valor_indice` | El ITCER efectivo y los IPX/IPM/ITI apuntan al país reportado `TODOS` (tipo `AGREGADO`). El ITCER también trae años: se guardan solo los meses y el anual va en una vista |
+
+No se cargan columnas derivadas: variaciones, "% del PIB" (el PIB será de macro) ni
+"SALDO FINAL MAS ATRASOS". Para deflactar se lee `hogares.fact_ipc_indice_mes` (G13).
+
+## 4. Vistas
+
+- `vw_reservas_mes`: RILD y composición a fin de mes.
+- `vw_balanza_pagos_trimestre`: cuenta corriente, capital, financiera y errores y omisiones, en columnas.
+- `vw_oferta_monetaria_mes`: especies monetarias, depósitos a la vista, M1, cuasidinero y M2.
+- `vw_deuda_externa_mes`: saldo público, privado y total.
+- `vw_inversion_directa_ciiu_anual`: IED anual por sección CIIU, para cruzar con `empresas`.
+- `vw_cuadro_vigente`: el último valor publicado de cada rubro.
+
+## 5. Calidad
+
+Ver `calidad_datos.md`.
+
+## 6. Pedidos a empresas-ecuador (`ref`)
+
+| Pedido | Detalle | Fuentes |
+|---|---|---|
+| `ref.dim_pais` + `ref.alias_pais` | **Pedido conjunto con hogares:** ISO 3166-1 numérico y alfa-3, nombre en español, y alias de nombres en español del BCE | IED por país, ITCER bilateral (y remesas en hogares) |
+| `ref.puente_rama_bce_ciiu` | Las 9 ramas de la IED del BCE → sección CIIU 4 (BC-D4) | IED por rama |
