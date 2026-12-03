@@ -25,6 +25,18 @@
   es el saldo al inicio de cada mes.
 - Millones de USD.
 
+## Implementación (2026-12-02)
+
+- Fuente `deuda_externa` (`src/banco_central_ecuador/fuentes/deuda_externa/`), lector
+  `nucleo/largo.py` y migración `sql/07_deuda_externa.sql`. Cada corte va a
+  `data/raw/deuda_externa/<Last-Modified>/` (el de esta carga: 2026-11-19).
+- `DEUDA_EXTERNA_TOTAL`: códigos `PUB`, `PRIV`, `TOTAL`. `DEUDA_EXTERNA_PUBLICA`: códigos =
+  letras de fórmula (`a` … `p`); las columnas se verifican por esa letra. Los flujos
+  mensuales son **acumulados en el año** (BC11).
+- Hallazgos: la deuda pública del archivo total es el saldo final **más** los atrasos de
+  intereses (`p`); el saldo inicial no empalma con el final del año anterior en 2019
+  (+1.944 musd) y 2021 (−557 musd).
+
 ## Para el modelo
 
 - Cuadros `DEUDA_EXTERNA_TOTAL` (saldo) y `DEUDA_EXTERNA_PUBLICA` (saldo y flujos por

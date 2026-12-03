@@ -94,6 +94,16 @@ verifica en cada carga.
 - Una fila sin etiqueta que solo trae ceros se salta (PII, fila 79 del boletín 96); con
   algún valor distinto de cero va a rechazo.
 
+## BC11. Deuda pública: flujos acumulados en el año, tal como se publican
+
+**Decisión (2026-12-02):** en el movimiento de la deuda externa pública, el bloque mensual
+trae desembolsos, amortizaciones, intereses y ajustes acumulados desde enero, con el saldo
+inicial del año repetido en todos los meses (la fórmula de la fuente `n = a + f − i + m` se
+cumple así cada mes). Se guardan como se publican, con "(acumulado en el año)" en la
+etiqueta, y no se restan para obtener el flujo del mes (BC5). El cuadro va como `SALDO`:
+cada valor es una posición a fin de periodo (un saldo o un acumulado desde enero), y por
+eso el anual es igual a diciembre (`BCE_T1`). Códigos = letras de fórmula de la fuente.
+
 ## Pendientes (propuesta vigente hasta que el usuario decida)
 
 - **BC-D2. Revisiones:** el hecho guarda el último valor publicado; las revisiones quedan en

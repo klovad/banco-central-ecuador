@@ -50,7 +50,11 @@ U+FFFD de la fuente. Las filas por sector institucional que siguen a una línea 
 vuelven sus componentes (`.BC`, `.SCD`, `.GG`, `.OS`). Interpreta años y trimestres
 (`I-2016`, `2025 I`, `2025-I`) en cualquier orden de columnas.
 
-Falta para las próximas fuentes: meses en la primera columna (`2008 Enero`).
+## Cuadros en formato largo
+
+`nucleo/largo.py` (con la deuda externa) lee cuadros con un periodo por fila y un rubro por
+columna. Cada columna se declara con el encabezado o la letra de fórmula que debe traer; la
+primera columna puede mezclar años (`1996`) y meses (`2008 Enero`, luego `Febrero`…).
 
 ## Portabilidad
 

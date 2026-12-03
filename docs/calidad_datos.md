@@ -35,6 +35,10 @@ estaba); **WARN** publica y registra (contrato §5, G8).
 | `BDP_I2` | Bienes + servicios = bienes y servicios, ±0,5 musd | WARN | `06` |
 | `BDP_C1` | Exportaciones, importaciones y saldo del cuadro de bienes = los de la BdP normalizada, ±0,5 musd | WARN | `06` |
 | `BDP_F1` | Frescura: el último trimestre de la BdP tiene menos de 200 días | WARN | `06` |
+| `DEU_K1` | Cada mes de la deuda total tiene pública, privada y total; cada periodo de la deuda pública, su saldo final | ERROR | `07` |
+| `DEU_I2` | Deuda pública: saldo inicial del año = saldo final del año anterior, ±0,5 musd | WARN | `07` |
+| `DEU_C1` | Deuda pública de la deuda total = saldo final más atrasos de intereses (`p`) del movimiento, ±0,5 musd | WARN | `07` |
+| `DEU_F1` | Frescura: el último mes de la deuda externa total tiene menos de 100 días | WARN | `07` |
 | `REM_X1` | Desde 2025-T1, en trimestres completos: remesas de trabajadores de la BdP (crédito y débito) = suma de los 3 meses en `hogares.fact_remesas_mes` (`tipo_transaccion` RECIBIDAS y ENVIADAS), ±0,5 musd. Solo lectura sobre hogares | WARN | `06` |
 
 Además, la fuente `reservas` compara la RILD de `RI.xlsx` con el total RI y deja un aviso
@@ -55,11 +59,18 @@ hay (2025-III a 2026-II). Se probó comparar los activos de reserva de la PII co
 `reservas` y **no es una identidad**: difieren de −645 a +11 musd según el trimestre (MBP6
 frente a la definición monetaria del BCE), así que no quedó como regla.
 
+**Deuda externa (2026-12-02):** la identidad del movimiento (saldo final = saldo inicial +
+desembolsos − amortizaciones + ajustes) se cumple en todos los periodos y la revisa
+`BCE_J1`, porque es el árbol del cuadro (la regla `DEU_I1` planificada no hizo falta). El
+anual es igual a diciembre (`BCE_T1`). La deuda pública del archivo total incluye los
+atrasos de intereses: coincide al centavo con `p`, no con el saldo final `n`. `DEU_I2`
+encuentra dos quiebres de la fuente: el saldo inicial de 2019 supera en 1.944 musd al final
+de 2018, y el de 2021 es 557 musd menor que el final de 2020. Quedan como avisos.
+
 ## Reglas pendientes (con su fuente)
 
 | Código | Regla | Severidad |
 |---|---|---|
-| `DEU_I1` | Deuda pública anual: saldo final = saldo inicial + desembolsos − amortizaciones + ajustes | WARN |
 | `IED_C1` | La suma de ramas y la de países (solo `tipo = PAIS`) coinciden con la IED de la BdP | WARN |
 | `ITI_C1` | ITI ≈ IPX / IPM × 100 (±0,5) | WARN |
 | `GEO_P1` | El % de países reportados con estado distinto de `RESUELTA` (sin contar regiones) no sube entre corridas | WARN |

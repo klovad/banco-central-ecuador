@@ -21,7 +21,8 @@ Alcance: el BCE como agente y el país frente al resto del mundo. Lo global est�
 - [x] **Reservas** (`sql/03`, `fuentes/reservas/`): cargada; `vw_reservas_mes` (2026-11-30).
 - [x] **Reporte monetario** (`sql/04`, `sql/05`, `fuentes/reporte_monetario/`): oferta monetaria y tres panoramas; `vw_oferta_monetaria_mes` (2026-11-30).
 - [x] **Balanza de pagos** (`sql/06`, `fuentes/balanza_pagos/`, `nucleo/estructura.py`): BdP normalizada, PII y bienes; `vw_balanza_pagos_trimestre` (2026-12-01).
-- [ ] Deuda externa → inversión directa.
+- [x] **Deuda externa** (`sql/07`, `fuentes/deuda_externa/`, `nucleo/largo.py`): total mensual y movimiento de la deuda pública; `vw_deuda_externa_mes` (2026-12-02).
+- [ ] Inversión directa.
 
 ## Fase 2
 
