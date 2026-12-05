@@ -42,6 +42,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="vuelve a cargar archivos ya registrados en meta_banco_central.source_files",
     )
+    ref = sub.add_parser(
+        "refrescar",
+        help="vuelve a pasar staging a consumo en una transacción (tras cambios en ref)",
+    )
+    ref.add_argument("--fuentes", nargs="+", choices=sorted(FUENTES) or None)
     return parser
 
 
@@ -53,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         for nombre, cls in FUENTES.items():
             print(f"{nombre:<16} {cls.dominio:<10} {cls.descripcion}")
         return 0
-    if args.etapa in ("migrate", "actualizar"):
+    if args.etapa in ("migrate", "actualizar", "refrescar"):
         manejadores: list[logging.Handler] = [logging.StreamHandler()]
         if getattr(args, "log_file", None):
             args.log_file.parent.mkdir(parents=True, exist_ok=True)
@@ -67,6 +72,10 @@ def main(argv: list[str] | None = None) -> int:
         from banco_central_ecuador.migrate import migrate
 
         return migrate(solo_estado=args.status)
+    if args.etapa == "refrescar":
+        from banco_central_ecuador.orquestacion import refrescar
+
+        return refrescar(args.fuentes)
     from banco_central_ecuador.orquestacion import actualizar
 
     return actualizar(

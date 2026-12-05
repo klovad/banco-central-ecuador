@@ -14,6 +14,14 @@
 - La hoja `IPX` tiene 16 columnas declaradas, pero el perfil solo muestra el índice general ⚠️:
   revisar si hay subíndices por grupo al implementar.
 
+## Implementación (2026-12-02)
+
+- Fuente `precios_comercio_exterior`, migración `sql/08_indices_externos.sql`. Corte en
+  `data/raw/precios_comercio_exterior/<Last-Modified>/` (esta carga: 2026-11-13).
+- La hoja `IPX` solo trae el índice general (las 16 columnas declaradas están vacías). La base
+  se verifica en IPX e IPM; ITI no la repite. ITI = IPX / IPM × 100 en todos los meses
+  (`ITI_C1`).
+
 ## Para el modelo
 
 - `fact_indice_externo_mes` con `IPX`, `IPM` e `ITI`, país reportado `TODOS`.

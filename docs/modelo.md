@@ -1,8 +1,8 @@
 # Modelo de datos: dominio Banco Central
 
-**Estado:** dominio **aprobado** el 2026-11-30 (decisión global G14). Las decisiones BC-D2
-a BC-D4 siguen abiertas (`decisiones.md`); el modelo usa la propuesta de cada una. Todavía
-no hay DDL de negocio: solo `sql/01` (esquemas y control).
+**Estado:** dominio **aprobado** el 2026-11-30 (decisión global G14). Implementadas las
+migraciones `sql/01` a `sql/10` (§7). BC-D2 y BC-D3 siguen abiertas con su propuesta
+(`decisiones.md`); BC-D4 quedó resuelta con `ref.puente_rama_bce_ciiu`.
 
 Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
 (`../economia-ecuador-docs/contrato_integracion.md`).
@@ -16,7 +16,7 @@ Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
 | El país frente al resto del mundo | Balanza de pagos, posición de inversión internacional, bienes | `fact_cuadro_periodo` |
 | | Deuda externa total y pública | `fact_cuadro_periodo` |
 | | Inversión directa por rama y por país | `fact_inversion_directa_rama`, `fact_inversion_directa_pais` |
-| | Tipo de cambio real, precios de comercio exterior | `fact_indice_externo_mes` |
+| | Tipo de cambio real, precios de comercio exterior | `fact_indice_externo` |
 
 **Fuera de alcance (G14):** tasas de interés y sistema financiero (hojas IMS4–IMS7, IMS9,
 IMS11–IMS14 del reporte monetario) → bancos; remesas parroquiales, IPC y salarios de la
@@ -31,8 +31,8 @@ Comunes desde `ref` (solo lectura): `ref.dim_fecha`, `ref.dim_actividad`, `ref.d
 |---|---|---|
 | `dim_cuadro` | cuadro publicado | `codigo_cuadro` (`RESERVAS_INTERNACIONALES`, `RESERVA_MONETARIA_HISTORICA`, `OFERTA_MONETARIA`, `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO`, `BDP_NORMALIZADA`, `PII`, `BIENES`, `DEUDA_EXTERNA_TOTAL`, `DEUDA_EXTERNA_PUBLICA`), título literal, metodología (MBP6, MEMF), unidad publicada, frecuencia, `naturaleza` (`SALDO` o `FLUJO`) y archivo de origen |
 | `dim_rubro` | cuadro × código de rubro | Etiqueta limpia y literal, código reconstruido del prefijo (`1.1`, `III`, `c.1.2`), `nivel`, `rubro_padre_id`, `orden`, `signo` (sale de la fórmula del padre), `notas_pie` (los `(2) (3)` separados de la etiqueta) y `cuadra_con_hijos` (false si el rubro no es la suma de sus componentes, como la base monetaria) |
-| `dim_rama_bce` | rama literal | Las 9 ramas de la IED; `ciiu_codigo` (FK a `ref.dim_actividad`) desde `ref.puente_rama_bce_ciiu` cuando exista (BC-D4); mientras tanto `estado_resolucion = PENDIENTE_PUENTE` |
-| `dim_pais_reportado` | nombre literal | Patrón G12: nombre tal cual, `tipo` (`PAIS`, `REGION`, `AGREGADO`) según la estructura del cuadro, `pais_id` (FK a `ref.dim_pais`) y `estado_resolucion` (`RESUELTA`, `SIN_ALIAS`, `NO_APLICA` para regiones) |
+| `dim_rama_bce` | rama literal | Las 9 ramas de la IED y TOTAL, con `rama_bce_norm`, la llave de `ref.puente_rama_bce_ciiu` (una rama puede tener varias secciones CIIU; no se reparte, BC13) |
+| `dim_pais_reportado` | nombre literal | Patrón G12: nombre tal cual, `tipo` (`PAIS`, `REGION`, `AGREGADO`) según la estructura del cuadro, `pais_id` (FK a `ref.dim_pais`) y `estado_resolucion` (`RESUELTA`, `PENDIENTE_REF` mientras `ref.dim_pais` no exista, `NO_RESUELTA` sin alias, `NO_APLICA` para regiones y agregados) |
 | `dim_indice_externo` | índice | `ITCER_EFECTIVO`, `ITCER_BILATERAL`, `IPX`, `IPM`, `ITI`, con su año base (ITCER 2018 = 100; IPX/IPM/ITI enero–diciembre 2024 = 100) |
 
 ## 3. Hechos
@@ -45,8 +45,8 @@ marca "(1) Datos provisionales" o una nota sobre el periodo; si no, `definitiva`
 |---|---|---|---|
 | `fact_cuadro_periodo` | `fecha_id` × `rubro_id` × `periodicidad` (`MENSUAL`, `TRIMESTRAL`, `ANUAL`) | `valor_musd` | Un hecho para todos los reportes jerárquicos. Guarda **todas** las periodicidades que publica la fuente (la BdP trae trimestres y años) y la calidad verifica que cuadren. `numero_publicacion` = boletín (BdP: 96) o fecha del reporte semanal |
 | `fact_inversion_directa_rama` | `fecha_id` × `periodicidad` × `rama_bce_id` | `flujo_neto_musd` | La fuente publica **miles** de USD: se divide entre 1.000 al cargar y se anota en el `COMMENT` |
-| `fact_inversion_directa_pais` | `fecha_id` × `periodicidad` × `pais_reportado_id` | `flujo_neto_musd` | Igual. Las regiones quedan con su `tipo` para no sumarlas dos veces |
-| `fact_indice_externo_mes` | `fecha_id` × `indice_externo_id` × `pais_reportado_id` | `valor_indice` | El ITCER efectivo y los IPX/IPM/ITI apuntan al país reportado `TODOS` (tipo `AGREGADO`). El ITCER también trae años: se guardan solo los meses y el anual va en una vista |
+| `fact_inversion_directa_pais` | `fecha_id` × `periodicidad` × `pais_reportado_id` | `flujo_neto_musd`, `agrupacion_id` | Igual. Mezcla países, regiones y agregados; `agrupacion_id` es la región inmediata, y `vw_inversion_directa_pais.es_hoja` marca las filas que se pueden sumar sin contar dos veces (BC13) |
+| `fact_indice_externo` | `fecha_id` × `indice_externo_id` × `pais_reportado_id` × `periodicidad` (`MENSUAL`, `ANUAL`) | `valor_indice` | El ITCER efectivo y los IPX/IPM/ITI apuntan al país reportado `TODOS` (tipo `AGREGADO`). El ITCER anual se guarda como se publica: no es el promedio de los meses (BC12) |
 
 No se cargan columnas derivadas: variaciones, "% del PIB" (el PIB será de macro) ni
 "SALDO FINAL MAS ATRASOS". Para deflactar se lee `hogares.fact_ipc_indice_mes` (G13).
@@ -58,7 +58,9 @@ No se cargan columnas derivadas: variaciones, "% del PIB" (el PIB será de macro
 - `vw_oferta_monetaria_mes`: especies monetarias, depósitos a la vista, M1, cuasidinero, M2 y base monetaria.
 - `vw_cuadro_valor`: el hecho con cuadro, rubro, padre y fecha legibles, para consultas ad hoc.
 - `vw_deuda_externa_mes`: saldo público, privado y total.
-- `vw_inversion_directa_ciiu_anual`: IED anual por sección CIIU, para cruzar con `empresas`.
+- `vw_inversion_directa_rama` (con sus secciones CIIU y la correspondencia) y
+  `vw_inversion_directa_pais` (con el país ISO y `es_hoja`). No hay vista por sección CIIU:
+  las ramas con varias secciones no se reparten (BC13).
 - `vw_cuadro_vigente`: el último valor publicado de cada rubro.
 
 ## 5. Calidad
@@ -69,15 +71,18 @@ Ver `calidad_datos.md`.
 
 | Pedido | Detalle | Fuentes |
 |---|---|---|
-| `ref.dim_pais` + `ref.alias_pais` | **Pedido conjunto con hogares:** ISO 3166-1 numérico y alfa-3, nombre en español, y alias de nombres en español del BCE | IED por país, ITCER bilateral (y remesas en hogares) |
-| `ref.puente_rama_bce_ciiu` | Las 9 ramas de la IED del BCE → sección CIIU 4 (BC-D4) | IED por rama |
-| `ref.dim_fecha` desde 1927-01-01 | Hoy empieza en 2000-01-01. La historia anterior (reservas 1927–1999, deuda pública desde 1996) queda en staging hasta entonces (BC6, regla `BCE_F1`) | reservas, deuda externa |
+| `ref.dim_pais` + `ref.alias_pais` | **Aplicado** (empresas-ecuador, migración 17, 2026-12-02). Pedido conjunto con hogares: ISO 3166-1 numérico y alfa-3, nombre en español, y alias de nombres en español del BCE | IED por país, ITCER bilateral (y remesas en hogares) |
+| `ref.puente_rama_bce_ciiu` | **Aplicado** (2026-12-02; 19 pares, con la sección K para servicios prestados a las empresas). Las 9 ramas de la IED del BCE → sección CIIU 4 (BC-D4) | IED por rama |
+| `ref.dim_fecha` desde 1927-01-01 | **Aplicado** (2026-12-02); la historia ya está en consumo. Antes empezaba en 2000-01-01. La historia anterior (reservas 1927–1999, deuda pública desde 1996) queda en staging hasta entonces (BC6, regla `BCE_F1`) | reservas, deuda externa |
 
 ## 7. Estado de implementación
 
 | Fuente | Cuadros | Estado |
 |---|---|---|
-| `reservas` | `RESERVAS_INTERNACIONALES` (mensual 2000-01 a 2026-10 y anual 2000–2025), `RESERVA_MONETARIA_HISTORICA` (anual 1927–1999, mensual 1990–1999, solo en staging) | **Cargada** (2026-11-30): 3.163 valores en consumo, 828 en staging a la espera de `ref.dim_fecha`. Vista `vw_reservas_mes` |
+| `reservas` | `RESERVAS_INTERNACIONALES` (mensual 2000-01 a 2026-10 y anual 2000–2025), `RESERVA_MONETARIA_HISTORICA` (anual 1927–1999, mensual 1990–1999, solo en staging) | **Cargada** (2026-11-30): 3.163 valores en consumo, la historia 1927–1999 en consumo desde el 2026-12-02. Vista `vw_reservas_mes` |
 | `balanza_pagos` | `BDP_NORMALIZADA`, `PII`, `BIENES` (trimestral 2016-I a 2026-II y anual 2016–2025, boletín 96) | **Cargada** (2026-12-01): 13.034 valores. Vista `vw_balanza_pagos_trimestre` |
-| `deuda_externa` | `DEUDA_EXTERNA_TOTAL` (mensual 2008-01 a 2026-09), `DEUDA_EXTERNA_PUBLICA` (anual 1996–2025, 1996–1999 solo en staging; mensual 2000-01 a 2026-09) | **Cargada** (2026-12-02): 6.227 valores en consumo. Vista `vw_deuda_externa_mes` |
+| `deuda_externa` | `DEUDA_EXTERNA_TOTAL` (mensual 2008-01 a 2026-09), `DEUDA_EXTERNA_PUBLICA` (anual 1996–2025; mensual 2000-01 a 2026-09) | **Cargada** (2026-12-02): 6.291 valores. Vista `vw_deuda_externa_mes` |
+| `tipo_cambio_real` | `ITCER_EFECTIVO`, `ITCER_BILATERAL` (16 socios; anual 1995–2025 y mensual 1995-01 a 2026-10) | **Cargada** (2026-12-02): 7.021 valores desde 1995; socios resueltos contra `ref.dim_pais`. Vistas `vw_indice_externo`, `vw_indices_externos_mes` |
+| `precios_comercio_exterior` | `IPX`, `IPM`, `ITI` (mensual 1990-01 a 2026-09) | **Cargada** (2026-12-02): 1.323 valores desde 1990 |
+| `inversion_directa` | Por rama (9 ramas y TOTAL) y por país (57 países, 7 regiones, 8 agregados); anual 2000–2025 y trimestral 2000-I a 2026-II | **Cargada** (2026-12-02): 10.692 valores; todos los países y ramas resueltos contra `ref`. Vistas `vw_inversion_directa_rama`, `vw_inversion_directa_pais` |
 | `reporte_monetario` | `OFERTA_MONETARIA` (2010-01 a 2026-10), `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO` (2006-01 a 2026-10) | **Cargada** (2026-11-30): 32.760 valores. Vista `vw_oferta_monetaria_mes` |

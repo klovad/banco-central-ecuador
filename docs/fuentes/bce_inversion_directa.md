@@ -31,7 +31,19 @@
 - Nombres en español, sin código ISO; incluye territorios (`Antillas Holandesas`) que ya no
   existen como tales.
 
-## Para el modelo
+## Implementación (2026-12-02)
+
+- Fuente `inversion_directa` (`src/banco_central_ecuador/fuentes/inversion_directa/`),
+  migración `sql/10_inversion_directa.sql`. Corte en
+  `data/raw/inversion_directa/<Last-Modified>/` (esta carga: 2026-09-30).
+- Estructura declarada (BC10) para las ramas y el árbol de regiones; "Otros países" se
+  guarda por región (BC13). Miles de USD → millones en el refresco.
+- Todos los niveles cuadran; el TOTAL coincide con la inversión directa (pasivos) de la BdP
+  normalizada en todos los periodos. Los 57 países resuelven contra `ref.alias_pais`.
+- La nota (2) dice que "servicios prestados a las empresas" incluye las actividades
+  financieras y de seguros: empresas-ecuador agregó la sección K al puente (APROXIMADA).
+
+## Para el modelo (propuesta inicial)
 
 - `fact_inversion_directa_rama` y `fact_inversion_directa_pais`, con `flujo_neto_musd` =
   valor / 1000.

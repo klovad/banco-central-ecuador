@@ -15,7 +15,16 @@
   (el año solo en enero, como en la deuda).
 - Socios por nombre en español: se resuelven contra `ref.alias_pais`.
 
-## Para el modelo
+## Implementación (2026-12-02)
+
+- Fuente `tipo_cambio_real` (`src/banco_central_ecuador/fuentes/tipo_cambio_real/`),
+  migración `sql/08_indices_externos.sql`. Corte en `data/raw/tipo_cambio_real/<Last-Modified>/`
+  (esta carga: 2026-11-19).
+- El anual **no** es el promedio de los meses (hasta 10,9 puntos en 1999): se guarda tal como
+  se publica (BC12). Los socios van a `dim_pais_reportado` con el nombre corregido y
+  `PENDIENTE_REF`.
+
+## Para el modelo (propuesta inicial)
 
 - `fact_indice_externo_mes`: solo el bloque mensual; el anual va en una vista (promedio,
   si coincide con el publicado ⚠️, a verificar al implementar).

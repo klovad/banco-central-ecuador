@@ -101,3 +101,41 @@ def actualizar(
         conn.commit()
         log.info("Corrida %d terminó: %s (código %d)", corrida_id, estado, codigo)
         return codigo
+
+
+def refrescar(nombres: list[str] | None = None) -> int:
+    """Staging → consumo de todas las fuentes en UNA transacción, y después las reglas de
+    calidad. Para cuando cambia `ref` fuera de este repo (empresas-ecuador extiende
+    `ref.dim_fecha` o agrega alias de país): por fuente, las reglas globales (BCE_F2,
+    IDX_F2) fallarían mientras las demás fuentes no se hayan refrescado."""
+    nombres = nombres or list(FUENTES)
+    with psycopg.connect(**DB_CONFIG) as conn:
+        if not conn.execute(
+            "SELECT pg_try_advisory_lock(hashtext(%s))", (_BLOQUEO,)
+        ).fetchone()[0]:
+            log.error(
+                "Otra corrida de banco-central-ecuador está en curso; no se hace nada."
+            )
+            return 75
+        conn.commit()
+        corrida_id = meta.iniciar_corrida(conn, "refrescar", nombres)
+        codigo, resultados = 0, []
+        try:
+            with conn.transaction():
+                for nombre in nombres:
+                    n = FUENTES[nombre]().refrescar(conn)
+                    log.info("%s: %d filas refrescadas", nombre, n)
+                resultados = calidad.evaluar(conn)
+                if malos := calidad.bloqueantes(resultados):
+                    raise CalidadBloqueante(", ".join(r.codigo for r in malos))
+        except CalidadBloqueante as e:
+            log.error("Reglas ERROR fallaron (%s); refresco revertido.", e)
+            codigo = 2
+        with conn.transaction():
+            calidad.guardar(conn, corrida_id, resultados)
+        estado = "OK" if codigo == 0 else "CON ERRORES"
+        meta.cerrar_corrida(conn, corrida_id, estado, codigo)
+        conn.execute("SELECT pg_advisory_unlock(hashtext(%s))", (_BLOQUEO,))
+        conn.commit()
+        log.info("Corrida %d terminó: %s (código %d)", corrida_id, estado, codigo)
+        return codigo

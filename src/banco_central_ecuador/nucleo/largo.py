@@ -8,7 +8,8 @@ Periodos en la primera columna:
 
 - un año (`1996`, número o texto) → ANUAL, 31-dic;
 - `2008 Enero` (año y mes; el BCE a veces pone dos espacios) → MENSUAL, y fija el año;
-- `Febrero` → MENSUAL con el último año visto.
+- `Febrero` → MENSUAL con el último año visto;
+- `2026-09` (AAAA-MM) → MENSUAL.
 
 Las filas cuya primera celda no es un periodo (notas, fuente, vacías) se saltan.
 """
@@ -41,6 +42,7 @@ MESES_LARGOS = {
 
 _RE_ANIO_MES = re.compile(r"^(19\d\d|20\d\d)\s+(\S.*)$")
 _RE_ANIO = re.compile(r"^(19\d\d|20\d\d)$")
+_RE_ISO = re.compile(r"^(19\d\d|20\d\d)-(0[1-9]|1[0-2])$")
 
 
 @dataclass(frozen=True)
@@ -70,6 +72,8 @@ def periodo(celda, anio: int | None) -> tuple[date, str, int] | None:
     t = texto(celda)
     if _RE_ANIO.match(t):
         return date(int(t), 12, 31), "ANUAL", int(t)
+    if m := _RE_ISO.match(t):
+        return fin_de_mes(int(m.group(1)), int(m.group(2))), "MENSUAL", int(m.group(1))
     m = _RE_ANIO_MES.match(t)
     if m and (n := mes(m.group(2))):
         return fin_de_mes(int(m.group(1)), n), "MENSUAL", int(m.group(1))

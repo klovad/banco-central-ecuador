@@ -48,6 +48,11 @@ la regla `BCE_F1` (WARN) los cuenta en cada corrida para que no se pierdan de vi
 empresas-ecuador extienda `ref.dim_fecha`, el siguiente refresco los publica sin cambios de
 código. Pedido registrado en `modelo.md` §6.
 
+**Resuelto (2026-12-02):** empresas-ecuador extendió `ref.dim_fecha` desde 1927-01-01
+(su migración 17, E12). `banco-central-ecuador refrescar` pasó a consumo la historia de
+reservas (1927–1999), deuda pública (1996–1999) e índices (1990–1999); `BCE_F1` e `IDX_F1`
+quedaron en 0.
+
 ## BC7. RI.xlsx aporta solo la RMI 1990–1999
 
 **Decisión (2026-11-30):** la columna RILD de `RI.xlsx` (2000-01 a 2014-08) repite el total
@@ -104,10 +109,53 @@ etiqueta, y no se restan para obtener el flujo del mes (BC5). El cuadro va como 
 cada valor es una posición a fin de periodo (un saldo o un acumulado desde enero), y por
 eso el anual es igual a diciembre (`BCE_T1`). Códigos = letras de fórmula de la fuente.
 
+## BC12. Índices externos: se guarda también el anual publicado
+
+**Decisión (2026-12-02):** el modelo aprobado guardaba solo los meses del ITCER y calculaba
+el anual en una vista, si coincidía con el promedio. No coincide: el BCE calcula el anual
+aparte y difiere del promedio de los meses hasta en 10,9 puntos (1999) y unas décimas en los
+años recientes. El hecho pasa a ser `fact_indice_externo` con `periodicidad` (`MENSUAL`,
+`ANUAL`) y guarda el anual tal como se publica. IPX, IPM e ITI solo publican meses.
+
+- Los socios del ITCER bilateral van a `dim_pais_reportado` con su nombre corregido (el
+  archivo trae U+FFFD) y `estado_resolucion = PENDIENTE_REF` hasta que empresas-ecuador cree
+  `ref.dim_pais` y `ref.alias_pais` (pedido enviado el 2026-12-02). La llave del hecho es el
+  país reportado, nunca NULL (G12).
+- Un cambio de base (ITCER 2018 = 100; IPX e IPM enero–diciembre 2024 = 100) hace fallar la
+  carga: es una serie nueva, no una revisión.
+
+## BC13. Inversión directa: agrupación en el hecho y sin reparto entre secciones CIIU
+
+**Decisión (2026-12-02):**
+
+- Por país, el cuadro mezcla países, regiones y agregados. Cada fila del hecho lleva su
+  `agrupacion_id` (la región inmediata que la contiene; TOTAL apunta a sí mismo), y
+  `vw_inversion_directa_pais.es_hoja` marca las filas sin miembros: sumar solo esas da el
+  TOTAL sin contar dos veces. `IED_J1` verifica cada agrupación.
+- Las filas "Otros países" se repiten bajo cada región: se guardan como "Otros países
+  (<REGIÓN>)", tipo AGREGADO.
+- Por rama, la correspondencia con la CIIU viene de `ref.puente_rama_bce_ciiu`. Las ramas
+  que abarcan varias secciones (p. ej. servicios comunales → O a U) **no se reparten** entre
+  ellas: no hay dato para repartir (G7). Por eso no se hizo la vista
+  `vw_inversion_directa_ciiu_anual` del modelo inicial; `vw_inversion_directa_rama` muestra
+  las secciones de cada rama y si la correspondencia es EXACTA (una sola sección) o
+  APROXIMADA.
+
+## BC14. Refresco de todas las fuentes en una transacción
+
+**Decisión (2026-12-02):** las reglas de calidad son globales (`BCE_F2`, `IDX_F2` revisan
+todo el staging). Cuando `ref` cambia fuera de este repo (empresas-ecuador extiende fechas o
+agrega alias), refrescar fuente por fuente fallaría: las demás aún no se refrescaron. El
+comando `banco-central-ecuador refrescar` pasa staging a consumo en todas las fuentes en
+una sola transacción y después corre las reglas (ERROR revierte todo). No lee archivos.
+
 ## Pendientes (propuesta vigente hasta que el usuario decida)
 
 - **BC-D2. Revisiones:** el hecho guarda el último valor publicado; las revisiones quedan en
   staging por el CDC. Hogares hace lo mismo; se propuso como decisión global.
 - **BC-D3. Historia:** cargar la serie completa de cada archivo (reservas desde 1927, deuda
   pública desde 1996).
-- **BC-D4. Puente de ramas:** pedir `ref.puente_rama_bce_ciiu` a empresas-ecuador.
+- ~~**BC-D4. Puente de ramas**~~: resuelto el 2026-12-02. empresas-ecuador creó
+  `ref.puente_rama_bce_ciiu` (19 pares, EXACTA o APROXIMADA), incluida la sección K para
+  "Servicios prestados a las empresas" (la nota 2 de la fuente dice que incluye las
+  actividades financieras y de seguros).

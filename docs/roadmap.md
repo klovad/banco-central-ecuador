@@ -14,19 +14,20 @@ Alcance: el BCE como agente y el país frente al resto del mundo. Lo global est�
 
 - [x] Perfil real de las fuentes P1 y P2 en `docs/fuentes/` (2026-11-30).
 - [x] Dominio aprobado (G14) y modelo en `docs/modelo.md`.
-- [ ] Decisiones BC-D2 a BC-D4.
-- [ ] Pedidos a empresas-ecuador: `ref.dim_pais` + `ref.alias_pais` (conjunto con hogares), `ref.puente_rama_bce_ciiu` y `ref.dim_fecha` desde 1927.
+- [ ] Decisiones BC-D2 y BC-D3 (BC-D4 resuelta).
+- [x] Pedidos a empresas-ecuador, aplicados el 2026-12-02 (su migración 17): `ref.dim_pais` + `ref.alias_pais` (conjunto con hogares), `ref.puente_rama_bce_ciiu` y `ref.dim_fecha` desde 1927.
 - [x] `nucleo/cuadro.py`: lector de cuadros jerárquicos, con tests (2026-11-30).
 - [x] `sql/02`: `dim_cuadro`, `dim_rubro`, `fact_cuadro_periodo`, staging genérico y reglas comunes (2026-11-30).
 - [x] **Reservas** (`sql/03`, `fuentes/reservas/`): cargada; `vw_reservas_mes` (2026-11-30).
 - [x] **Reporte monetario** (`sql/04`, `sql/05`, `fuentes/reporte_monetario/`): oferta monetaria y tres panoramas; `vw_oferta_monetaria_mes` (2026-11-30).
 - [x] **Balanza de pagos** (`sql/06`, `fuentes/balanza_pagos/`, `nucleo/estructura.py`): BdP normalizada, PII y bienes; `vw_balanza_pagos_trimestre` (2026-12-01).
 - [x] **Deuda externa** (`sql/07`, `fuentes/deuda_externa/`, `nucleo/largo.py`): total mensual y movimiento de la deuda pública; `vw_deuda_externa_mes` (2026-12-02).
-- [ ] Inversión directa.
+- [x] **Inversión directa** (`sql/10`, `fuentes/inversion_directa/`): por rama y por país, resueltos contra `ref`; `vw_inversion_directa_rama`, `vw_inversion_directa_pais` (2026-12-02).
+- [x] Países resueltos contra `ref.dim_pais` (`sql/09`, regla `GEO_P1`) y comando `refrescar` (BC14) (2026-12-02).
 
 ## Fase 2
 
-- [ ] Tipo de cambio real y precios de comercio exterior.
+- [x] **Tipo de cambio real y precios de comercio exterior** (`sql/08`, `fuentes/tipo_cambio_real/`, `fuentes/precios_comercio_exterior/`): `dim_indice_externo`, `dim_pais_reportado`, `fact_indice_externo`; vistas `vw_indice_externo` y `vw_indices_externos_mes` (2026-12-02).
 - [ ] Resto del boletín de BdP (servicios, ingreso primario y secundario, financiamiento excepcional, movimiento de deuda) y deuda externa privada.
 - [ ] Divisas negociadas y balanza comercial por países (HTML).
 - [ ] Vistas `llm.*` para el asistente.

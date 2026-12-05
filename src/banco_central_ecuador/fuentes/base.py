@@ -66,3 +66,11 @@ class Fuente(ABC):
         corrida_id: int,
         reprocesar: bool = False,
     ) -> ResultadoCarga: ...
+
+    def refrescar(self, conn: psycopg.Connection) -> int:
+        """Vuelve a pasar el staging de la fuente a consumo, sin leer archivos. Lo usa
+        `banco-central-ecuador refrescar` cuando cambia `ref` (fechas, alias de país). Por
+        defecto, el refresco común de los cuadros (nucleo/cuadro_refresco.sql)."""
+        from banco_central_ecuador.nucleo.cuadro import refrescar
+
+        return refrescar(conn, self.nombre)

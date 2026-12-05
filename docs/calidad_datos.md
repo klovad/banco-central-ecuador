@@ -39,6 +39,18 @@ estaba); **WARN** publica y registra (contrato §5, G8).
 | `DEU_I2` | Deuda pública: saldo inicial del año = saldo final del año anterior, ±0,5 musd | WARN | `07` |
 | `DEU_C1` | Deuda pública de la deuda total = saldo final más atrasos de intereses (`p`) del movimiento, ±0,5 musd | WARN | `07` |
 | `DEU_F1` | Frescura: el último mes de la deuda externa total tiene menos de 100 días | WARN | `07` |
+| `IDX_F1` | Valores de índices en staging sin fecha en `ref.dim_fecha` (1990–1999, BC6) | WARN | `08` |
+| `IDX_F2` | Todo valor de índice en staging con fecha válida llegó a `fact_indice_externo` | ERROR | `08` |
+| `IDX_K1` | Cada mes de precios tiene IPX, IPM e ITI, y cada mes del ITCER tiene el efectivo | ERROR | `08` |
+| `ITI_C1` | ITI = IPX / IPM × 100, ±0,5 puntos | WARN | `08` |
+| `IDX_F3` | Frescura: el último mes de cada índice externo tiene menos de 100 días | WARN | `08` |
+| `GEO_P1` | Todo país reportado (tipo PAIS) está resuelto contra `ref.dim_pais` | WARN | `09` |
+| `IED_K1` | Cada periodo de la inversión directa tiene el TOTAL por rama y por país | ERROR | `10` |
+| `IED_J1` | Cada agrupación (región, TOTAL) es la suma de sus miembros, y el TOTAL por rama la de las 9 ramas, ±0,5 musd | WARN | `10` |
+| `IED_T2` | Los cuatro trimestres suman el año, ±0,5 musd | WARN | `10` |
+| `IED_C1` | TOTAL por rama = TOTAL por país = inversión directa (pasivos) de la BdP normalizada, ±0,5 musd | WARN | `10` |
+| `IED_F1` | Frescura: el último trimestre de inversión directa tiene menos de 200 días | WARN | `10` |
+| `IED_R1` | Toda rama del BCE tiene correspondencia en `ref.puente_rama_bce_ciiu` | WARN | `10` |
 | `REM_X1` | Desde 2025-T1, en trimestres completos: remesas de trabajadores de la BdP (crédito y débito) = suma de los 3 meses en `hogares.fact_remesas_mes` (`tipo_transaccion` RECIBIDAS y ENVIADAS), ±0,5 musd. Solo lectura sobre hogares | WARN | `06` |
 
 Además, la fuente `reservas` compara la RILD de `RI.xlsx` con el total RI y deja un aviso
@@ -67,10 +79,17 @@ atrasos de intereses: coincide al centavo con `p`, no con el saldo final `n`. `D
 encuentra dos quiebres de la fuente: el saldo inicial de 2019 supera en 1.944 musd al final
 de 2018, y el de 2021 es 557 musd menor que el final de 2020. Quedan como avisos.
 
+**Índices externos (2026-12-02):** todas en 0, salvo `IDX_F1` con la historia de 1990–1999
+esperada. ITI = IPX / IPM × 100 en todos los meses.
+
+**Historia anterior a 2000 e inversión directa (2026-12-02):** con `ref.dim_fecha` desde
+1927, `BCE_F1` e `IDX_F1` quedaron en 0. `BCE_T1` encontró 5 años (1990, 1993, 1997, 1998 y
+1999) en que la RMI anual de `ReservasInternacionales.xlsx` difiere de diciembre en `RI.xlsx`
+entre 0,5 y 1,6 musd: son dos archivos del BCE y queda como aviso. La inversión directa
+cuadra en todos los niveles y coincide con la BdP (`IED_C1`); todos sus países y ramas se
+resuelven contra `ref` (`GEO_P1`, `IED_R1` en 0).
+
 ## Reglas pendientes (con su fuente)
 
 | Código | Regla | Severidad |
 |---|---|---|
-| `IED_C1` | La suma de ramas y la de países (solo `tipo = PAIS`) coinciden con la IED de la BdP | WARN |
-| `ITI_C1` | ITI ≈ IPX / IPM × 100 (±0,5) | WARN |
-| `GEO_P1` | El % de países reportados con estado distinto de `RESUELTA` (sin contar regiones) no sube entre corridas | WARN |

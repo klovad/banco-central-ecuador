@@ -56,6 +56,13 @@ vuelven sus componentes (`.BC`, `.SCD`, `.GG`, `.OS`). Interpreta años y trimes
 columna. Cada columna se declara con el encabezado o la letra de fórmula que debe traer; la
 primera columna puede mezclar años (`1996`) y meses (`2008 Enero`, luego `Febrero`…).
 
+## Comandos
+
+- `banco-central-ecuador actualizar [--fuentes …] [--sin-descarga] [--reprocesar]`: por
+  fuente, en una transacción: descarga, staging, refresco y calidad.
+- `banco-central-ecuador refrescar [--fuentes …]`: solo staging → consumo, todas las fuentes
+  en una transacción, y calidad. Para cuando cambia `ref` (BC14).
+
 ## Portabilidad
 
 Sin PL/pgSQL ni triggers. El mapeo a catálogos es `staging_banco_central.t →
