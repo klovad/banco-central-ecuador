@@ -75,7 +75,7 @@ SECTORES = {
 }
 
 _RE_NOTA = re.compile(r"\((\*+|\d+)\)")
-_RE_NUMERACION = re.compile(r"^\d+\.\s+")
+_RE_NUMERACION = re.compile(r"^\d+\.\s*")
 _ROMANOS = {"I": 1, "II": 2, "III": 3, "IV": 4}
 _RE_ANIO = re.compile(r"^(20\d\d|19\d\d)$")
 _RE_TRIM = (
@@ -119,12 +119,57 @@ def _sector(original: str) -> tuple[str, str] | None:
     return None
 
 
+def _es_encabezado(fila: tuple) -> dict[int, tuple[date, str]]:
+    """Periodos de una fila candidata a encabezado: al menos dos, y ningún número con
+    decimales (eso ya es una fila de valores)."""
+    if any(es_numero(v) and not float(v).is_integer() for v in fila):
+        return {}
+    periodos = {c: p for c, v in enumerate(fila) if (p := periodo(v))}
+    return periodos if len(periodos) >= 2 else {}
+
+
 def _encabezado(filas: list[tuple]) -> tuple[int, dict[int, tuple[date, str]]]:
+    """Fila de periodos. Si hay varias seguidas (años en una y trimestres en otra, o el año
+    sobre sus trimestres), manda la que tiene más periodos y las otras solo completan
+    columnas que esa no tiene. Devuelve la última fila del bloque de encabezado."""
+    candidatas = []
     for i, fila in enumerate(filas):
-        periodos = {c: p for c, v in enumerate(fila) if (p := periodo(v))}
-        if len(periodos) >= 2:
-            return i, periodos
-    raise ValueError("no se encontró la fila de periodos")
+        periodos = _es_encabezado(fila)
+        if periodos:
+            candidatas.append((i, periodos))
+        elif candidatas:
+            break
+    if not candidatas:
+        raise ValueError("no se encontró la fila de periodos")
+    principal = max(candidatas, key=lambda c: len(c[1]))[1]
+    periodos = dict(principal)
+    for _, otros in candidatas:
+        for c, p in otros.items():
+            periodos.setdefault(c, p)
+    if len(set(periodos.values())) != len(periodos):
+        raise ValueError("periodos repetidos en el encabezado")
+    return candidatas[-1][0], periodos
+
+
+def credito_debito(base: str, etiqueta: str, padre: str | None, hijos=(), signo: int = 1,
+                   fuente: str | None = None, cuadra: bool = True) -> list[Linea]:  # fmt: skip
+    """Concepto que la hoja publica como saldo seguido de sus filas "Crédito" y "Débito"
+    (servicios, ingreso primario), y luego sus subconceptos (`hijos`, otras llamadas a esta
+    función). Arma tres árboles paralelos, verificados por BCE_J1: saldos (`base`),
+    créditos (`base.CR`) y débitos (`base.DB`); BDP_S1 verifica saldo = crédito − débito.
+    `cuadra` se aplica a los tres."""
+    pcr = f"{padre}.CR" if padre else None
+    pdb = f"{padre}.DB" if padre else None
+    out = [
+        Linea(base, etiqueta, padre, signo, cuadra=cuadra, fuente=fuente),
+        Linea(
+            f"{base}.CR", f"{etiqueta}, crédito", pcr, cuadra=cuadra, fuente="Crédito"
+        ),
+        Linea(f"{base}.DB", f"{etiqueta}, débito", pdb, cuadra=cuadra, fuente="Débito"),
+    ]
+    for h in hijos:
+        out += h
+    return out
 
 
 def leer_estructura(

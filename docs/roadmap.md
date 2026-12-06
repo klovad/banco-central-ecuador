@@ -28,6 +28,7 @@ Alcance: el BCE como agente y el país frente al resto del mundo. Lo global est�
 ## Fase 2
 
 - [x] **Tipo de cambio real y precios de comercio exterior** (`sql/08`, `fuentes/tipo_cambio_real/`, `fuentes/precios_comercio_exterior/`): `dim_indice_externo`, `dim_pais_reportado`, `fact_indice_externo`; vistas `vw_indice_externo` y `vw_indices_externos_mes` (2026-12-02).
-- [ ] Resto del boletín de BdP (servicios, ingreso primario y secundario, financiamiento excepcional, movimiento de deuda) y deuda externa privada.
+- [x] Detalle del boletín de BdP: servicios, ingreso primario y secundario, financiamiento excepcional (`sql/11`, 2026-12-06).
+- [ ] Movimiento de la deuda (`9_Movimiento_Deuda.xlsx`: una hoja por periodo, detalle por bono) y deuda externa privada.
 - [ ] Divisas negociadas y balanza comercial por países (HTML).
 - [ ] Vistas `llm.*` para el asistente.

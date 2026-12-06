@@ -35,6 +35,7 @@ import openpyxl
 
 from banco_central_ecuador.nucleo.cuadro import Cuadro
 from banco_central_ecuador.nucleo.estructura import Linea as L
+from banco_central_ecuador.nucleo.estructura import credito_debito as cd
 from banco_central_ecuador.nucleo.estructura import leer_estructura
 
 
@@ -247,11 +248,179 @@ BIENES = [
     L("SALDO", "Saldo"),
 ]
 
+# --- Detalle de cuentas del boletín (5_Servicios, 6_Ingreso_primario, 7_Ingreso_secundario,
+# 2_Financiamiento_Excepcional). Servicios e ingreso primario publican cada concepto como
+# saldo seguido de "Crédito" y "Débito": `credito_debito` arma los tres árboles.
+#
+# Servicios: la fila de transportes difiere de la suma de sus tres modos (hasta 1,5 musd en
+# 25 a 32 periodos), pero el total de servicios sí cuadra con los modos: la fila de
+# transportes trae algo que el total no. Ni transportes ni el total se marcan como suma de
+# sus componentes (cuadra=False, sin deducir el faltante); BDP_C2 compara el total con la
+# BdP normalizada.
+
+
+def _modos(base: str) -> list:
+    return [cd(f"{base}.PAS", "Pasajeros", base), cd(f"{base}.FLE", "Fletes", base),
+            cd(f"{base}.OTR", "Otros", base)]  # fmt: skip
+
+
+SERVICIOS = cd("S", "Servicios", None, [
+    cd("S.MAN", "Servicios de manufactura sobre insumos físicos pertenecientes a otros", "S",
+       fuente="Pertenecientes a otros"),
+    cd("S.MRE", "Servicios de mantenimiento y reparación n.i.o.p.", "S",
+       fuente="Servicios de mantenimiento y reparacion n.i.o.p"),
+    cd("S.TRA", "Transportes", "S", [
+        cd("S.TRA.MAR", "Transporte marítimo", "S.TRA", _modos("S.TRA.MAR")),
+        cd("S.TRA.AER", "Transporte aéreo", "S.TRA", _modos("S.TRA.AER")),
+        cd("S.TRA.TER", "Transporte terrestre", "S.TRA", _modos("S.TRA.TER")),
+    ], cuadra=False),
+    cd("S.POS", "Servicio postal y de mensajería", "S"),
+    cd("S.VIA", "Viajes", "S", [cd("S.VIA.NEG", "De negocios", "S.VIA"),
+                                 cd("S.VIA.PER", "Personales", "S.VIA")]),
+    cd("S.CON", "Servicios de construcción", "S", [
+        cd("S.CON.EXT", "Construcción en el extranjero", "S.CON"),
+        cd("S.CON.DEC", "Construcción en la economía declarante", "S.CON")]),
+    cd("S.SEG", "Servicios de seguros y pensiones", "S"),
+    cd("S.FIN", "Servicios financieros", "S", [
+        cd("S.FIN.CEX", "Cargos explícitos y otros servicios financieros", "S.FIN"),
+        cd("S.FIN.SIF", "Servicios de intermediación financiera medidos indirectamente (SIFMI)",
+           "S.FIN", fuente="Intermediación Financiera Medidos Indirectamente (SIFMI)")]),
+    cd("S.PI", "Cargos por el uso de la propiedad intelectual n.i.o.p.", "S",
+       fuente="Cargos por el uso de propiedad intelectual n.i.o.p"),
+    cd("S.TIC", "Servicios de telecomunicaciones, informática e información", "S", [
+        cd("S.TIC.TEL", "Servicios de telecomunicaciones", "S.TIC"),
+        cd("S.TIC.INF", "Servicios de informática", "S.TIC"),
+        cd("S.TIC.INFO", "Servicios de información", "S.TIC")]),
+    cd("S.OSE", "Otros servicios empresariales", "S", [
+        cd("S.OSE.ID", "Servicios de investigación y desarrollo", "S.OSE"),
+        cd("S.OSE.CONS", "Servicios de consultoría en gestión financiera, recursos humanos y "
+           "comercialización", "S.OSE", fuente="Servicios consultoría en gestión financiera, "
+           "recursos humanos y comercialización"),
+        cd("S.OSE.JUR", "Servicios jurídicos", "S.OSE"),
+        cd("S.OSE.CONT", "Servicios contables, de auditoría y asesoría de impuestos", "S.OSE",
+           fuente="Servicios contables, de auditoría, asesoría de impuestos"),
+        cd("S.OSE.PUB", "Servicios de publicidad, investigación de mercados y encuestas de "
+           "opinión pública", "S.OSE"),
+        cd("S.OSE.ARQ", "Servicios arquitectónicos e ingeniería", "S.OSE"),
+        cd("S.OSE.AMI", "Servicios agrícolas, mineros, industriales y ambientales", "S.OSE"),
+        cd("S.OSE.ARR", "Servicios de arrendamiento mercantil (leasing operativo, alquiler)",
+           "S.OSE", fuente="Servcios de arrendamiento mercantil (leasing operativo, alquiler)"),
+        cd("S.OSE.COM", "Servicios relacionados con el comercio", "S.OSE"),
+        cd("S.OSE.OTR", "Otros servicios empresariales n.c.p.", "S.OSE",
+           fuente="Otros servicios empresariales")]),
+    cd("S.PCR", "Servicios personales, culturales y recreativos", "S", [
+        cd("S.PCR.AUD", "Servicios audiovisuales y relacionados", "S.PCR",
+           fuente="Servicios audiovisules y relacionados"),
+        cd("S.PCR.OTR", "Otros servicios personales, culturales y recreativos", "S.PCR")]),
+    cd("S.GOB", "Bienes y servicios del gobierno n.i.o.p.", "S",
+       fuente="Bienes y servicios del gobierno n.i.o.p"),
+], cuadra=False)  # fmt: skip
+
+_ACC = "Renta procedente de acciones y otras participaciones de capital"
+INGRESO_PRIMARIO = cd("IP", "Ingreso primario", None, [
+    cd("IP.REM", "Remuneración de empleados", "IP"),
+    cd("IP.REN", "Renta de la inversión", "IP", [
+        cd("IP.REN.ID", "Inversión directa", "IP.REN", [
+            cd("IP.REN.ID.ACC", _ACC, "IP.REN.ID", [
+                cd("IP.REN.ID.ACC.DIV", "Dividendos y utilidades distribuidas", "IP.REN.ID.ACC"),
+                cd("IP.REN.ID.ACC.UR", "Utilidades reinvertidas", "IP.REN.ID.ACC")],
+               fuente="otras participaciones de capital"),
+            cd("IP.REN.ID.DEU", "Renta procedente de la deuda", "IP.REN.ID")]),
+        cd("IP.REN.CAR", "Inversión de cartera", "IP.REN", [
+            cd("IP.REN.CAR.ACC", _ACC, "IP.REN.CAR", fuente="otras participaciones de capital"),
+            cd("IP.REN.CAR.DEU", "Renta procedente de la deuda (bonos)", "IP.REN.CAR")]),
+        cd("IP.REN.OI", "Otra inversión", "IP.REN", [
+            cd("IP.REN.OI.INT", "Intereses de la deuda externa (excluye bonos)", "IP.REN.OI",
+               fuente="Intereses deuda externa")]),
+        cd("IP.REN.RES", "Activos de reserva", "IP.REN")]),
+])  # fmt: skip
+
+
+SOC = "Sociedades financieras, sociedades no financieras, hogares e ISFLSH"
+INGRESO_SECUNDARIO = [
+    L("IS", "Ingreso secundario"),
+    L("IS.CR", "Ingreso secundario, crédito", fuente="Crédito"),
+    L("IS.DB", "Ingreso secundario, débito", fuente="Débito"),
+    L("IS.GG", "Gobierno general", "IS"),
+    L("IS.GG.CR", "Gobierno general, crédito", "IS.CR", fuente="Crédito"),
+    L("IS.GG.CR.IMP", "Impuestos corrientes sobre la renta, el patrimonio, etc.", "IS.GG.CR"),
+    L("IS.GG.CR.CS", "Contribuciones sociales", "IS.GG.CR"),
+    L("IS.GG.CR.COOP", "Cooperación internacional corriente", "IS.GG.CR"),
+    L("IS.GG.DB", "Gobierno general, débito", "IS.DB", fuente="Débito"),
+    L("IS.GG.DB.PS", "Prestaciones sociales", "IS.GG.DB"),
+    L("IS.GG.DB.COOP", "Cooperación internacional corriente", "IS.GG.DB"),
+    L("IS.SOC", SOC, "IS", fuente="Hogares e ISFLSH"),
+    *[linea for lado, nombre, padre in (("CR", "crédito", "IS.CR"), ("DB", "débito", "IS.DB"))
+      for linea in (
+        L(f"IS.SOC.{lado}", f"{SOC}, {nombre}", padre, fuente=nombre.capitalize()),
+        # "d/c" = de las cuales: las remesas no tienen por qué ser todas las transferencias.
+        L(f"IS.SOC.{lado}.TP", "Transferencias personales", f"IS.SOC.{lado}", cuadra=False),
+        L(f"IS.SOC.{lado}.TP.REM", "De las cuales: remesas de trabajadores",
+          f"IS.SOC.{lado}.TP", fuente="d/c Remesas de trabajadores"),
+        L(f"IS.SOC.{lado}.OTC", "Otras transferencias corrientes", f"IS.SOC.{lado}"),
+        L(f"IS.SOC.{lado}.OTC.IND", "Indemnizaciones de seguros no de vida",
+          f"IS.SOC.{lado}.OTC"),
+        L(f"IS.SOC.{lado}.OTC.DIV", "Transferencias corrientes diversas",
+          f"IS.SOC.{lado}.OTC"),
+      )],
+]  # fmt: skip
+
+
+def _amo_int(base: str, amo: str = "Amortizaciones", inte: str = "Intereses",
+             detalle: bool = True) -> list[L]:  # fmt: skip
+    """Amortizaciones e intereses de un rubro del financiamiento excepcional, con su
+    apertura "del período" / "de períodos anteriores" cuando la hoja la trae."""
+    out = []
+    for cod, nombre in (("AMO", amo), ("INT", inte)):
+        out.append(L(f"{base}.{cod}", nombre, base))
+        if detalle:
+            out += [
+                L(f"{base}.{cod}.DP", "Del período", f"{base}.{cod}"),
+                L(f"{base}.{cod}.PA", "De períodos anteriores", f"{base}.{cod}"),
+            ]
+    return out
+
+
+FINANCIAMIENTO_EXCEPCIONAL = [
+    L("TC", "Transferencias de capital", "TOTAL"),
+    L("TC.CON", "Condonación de deudas", "TC"),
+    L("TC.CON.GOB", "Gobierno", "TC.CON"),
+    *_amo_int("TC.CON.GOB"),
+    L("ID", "Inversión directa", "TOTAL"),
+    L("CAR", "Inversión de cartera", "TOTAL"),
+    *_amo_int("CAR"),
+    L("OI", "Otra inversión", "TOTAL", fuente="Otra inversión (a+b)"),
+    L("OI.PR", "Préstamos", "OI", fuente="a. Préstamos"),
+    L("OI.PR.GIR", "Giros sobre nuevos préstamos", "OI.PR"),
+    L("OI.PR.REF", "Refinanciamiento de deuda", "OI.PR"),
+    *_amo_int("OI.PR.REF"),
+    L("OI.OP", "Otros pasivos", "OI", fuente="b. Otros pasivos"),
+    L("OI.OP.ACU", "Acumulación de atrasos", "OI.OP"),
+    *_amo_int("OI.OP.ACU", "Amortizaciones de deudas a largo plazo", "Intereses originales",
+              detalle=False),
+    L("OI.OP.CAN", "Cancelación de atrasos", "OI.OP"),
+    *_amo_int("OI.OP.CAN", detalle=False),
+    L("OI.OP.REF", "Refinanciamiento de atrasos", "OI.OP"),
+    *_amo_int("OI.OP.REF", detalle=False),
+    L("OI.OP.CPA", "Condonación de períodos anteriores", "OI.OP",
+      fuente="Condonación períodos anteriores"),
+    *_amo_int("OI.OP.CPA", detalle=False),
+    L("TOTAL", "Total financiamiento excepcional"),
+]  # fmt: skip
+
+
 # archivo → (código de cuadro, estructura)
 ARCHIVOS = {
     "1_BP_Normalizada.xlsx": ("BDP_NORMALIZADA", BDP_NORMALIZADA),
     "3_Posicion_Inversion_internacional.xlsx": ("PII", PII),
     "4_Bienes.xlsx": ("BIENES", BIENES),
+    "2_Financiamiento_Excepcional.xlsx": (
+        "FINANCIAMIENTO_EXCEPCIONAL",
+        FINANCIAMIENTO_EXCEPCIONAL,
+    ),
+    "5_Servicios.xlsx": ("SERVICIOS", SERVICIOS),
+    "6_Ingreso_primario.xlsx": ("INGRESO_PRIMARIO", INGRESO_PRIMARIO),
+    "7_Ingreso_secundario.xlsx": ("INGRESO_SECUNDARIO", INGRESO_SECUNDARIO),
 }
 
 

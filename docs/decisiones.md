@@ -96,6 +96,9 @@ verifica en cada carga.
   en exportaciones e importaciones: son raíces propias y `BDP_I2` verifica que sumen.
 - En BIENES, las importaciones y los bienes de consumo no se explican completos con los
   componentes publicados: `cuadra_con_hijos = false`, sin deducir el faltante (G7).
+- Conceptos publicados como saldo + "Crédito" + "Débito" (servicios, ingreso primario):
+  `credito_debito` arma tres árboles paralelos con códigos `X`, `X.CR`, `X.DB`; `BDP_S1`
+  verifica saldo = crédito − débito (2026-12-06).
 - Una fila sin etiqueta que solo trae ceros se salta (PII, fila 79 del boletín 96); con
   algún valor distinto de cero va a rechazo.
 

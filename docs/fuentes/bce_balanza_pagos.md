@@ -47,6 +47,26 @@
   `hogares.fact_remesas_mes`. Los activos de reserva de la PII no coinciden con la RI de
   `reservas` (conceptos distintos).
 
+## Detalle de cuentas (2026-12-06)
+
+- Se agregaron `5_Servicios`, `6_Ingreso_primario`, `7_Ingreso_secundario` y
+  `2_Financiamiento_Excepcional` (cuadros `SERVICIOS`, `INGRESO_PRIMARIO`,
+  `INGRESO_SECUNDARIO`, `FINANCIAMIENTO_EXCEPCIONAL`; migración `sql/11`). 12.896 valores.
+- Servicios e ingreso primario publican cada concepto como saldo seguido de "Crédito" y
+  "Débito": se arman tres árboles (saldo, `.CR`, `.DB`) y `BDP_S1` verifica saldo = crédito
+  − débito. En ingreso secundario los componentes cuelgan del crédito o del débito.
+- Encabezados: en servicios e ingreso primario el año va sobre sus trimestres y la columna
+  anual sigue al IV trimestre; en ingreso secundario los años están en una fila y los
+  trimestres en la siguiente. El lector combina las filas de encabezado.
+- Hallazgos: los totales coinciden con la BdP normalizada (`BDP_C2`). En servicios, la fila
+  de transportes difiere de la suma de sus modos en hasta 1,5 musd y el total de servicios
+  cuadra con los modos: ninguno de los dos se marca como suma. En financiamiento
+  excepcional, 2020-III no cuadra por 1,01 musd y el anual de 2020 reparte unos 188 musd
+  distinto que los trimestres entre amortizaciones e intereses (avisos `BCE_J1`,
+  `BCE_T2`).
+- `9_Movimiento_Deuda.xlsx` queda fuera: una hoja por periodo, en miles de USD, con detalle
+  por bono cuyos nombres cambian entre periodos. Pide una fuente propia.
+
 ## Para el modelo
 
 - Cuadros `BDP_NORMALIZADA` (flujo), `PII` (saldo) y `BIENES` (flujo) en `fact_cuadro_periodo`,

@@ -112,3 +112,42 @@ def test_ultimo_boletin():
     assert ultimo_boletin(html) == 96
     with pytest.raises(ValueError):
         ultimo_boletin("<html></html>")
+
+
+def test_encabezado_con_anios_y_trimestres_en_filas_distintas():
+    from banco_central_ecuador.nucleo.estructura import Linea as Ln
+
+    filas = [
+        ("Transacción / Período", 2016, 2017, None, None),
+        (None, None, None, "2016-I", "2016-II"),
+        ("Total", 10.5, 12.5, 4.25, 6.25),
+    ]
+    c = leer_estructura(filas, "X", "f.xlsx", [Ln("T", "Total")])
+    assert {(v.fecha, v.periodicidad) for v in c.valores} == {
+        (date(2016, 12, 31), "ANUAL"), (date(2017, 12, 31), "ANUAL"),
+        (date(2016, 3, 31), "TRIMESTRAL"), (date(2016, 6, 30), "TRIMESTRAL")}  # fmt: skip
+
+
+def test_anio_sobre_sus_trimestres_no_pisa_la_columna():
+    from banco_central_ecuador.nucleo.estructura import Linea as Ln
+
+    filas = [
+        ("Transacción / Período", 2016, None, None),
+        (None, "2016-I", "2016-II", 2016),
+        ("Total", 4.25, 6.25, 10.5),
+    ]
+    c = leer_estructura(filas, "X", "f.xlsx", [Ln("T", "Total")])
+    assert sorted((v.periodicidad, v.valor_musd) for v in c.valores) == [
+        ("ANUAL", 10.5), ("TRIMESTRAL", 4.25), ("TRIMESTRAL", 6.25)]  # fmt: skip
+
+
+def test_credito_debito_arma_tres_arboles():
+    from banco_central_ecuador.nucleo.estructura import credito_debito
+
+    lineas = credito_debito(
+        "S", "Servicios", None, [credito_debito("S.V", "Viajes", "S")]
+    )
+    padres = {linea.codigo: linea.padre for linea in lineas}
+    assert padres == {"S": None, "S.CR": None, "S.DB": None,
+                      "S.V": "S", "S.V.CR": "S.CR", "S.V.DB": "S.DB"}  # fmt: skip
+    assert [linea.fuente for linea in lineas[:3]] == [None, "Crédito", "Débito"]

@@ -44,6 +44,8 @@ estaba); **WARN** publica y registra (contrato §5, G8).
 | `IDX_K1` | Cada mes de precios tiene IPX, IPM e ITI, y cada mes del ITCER tiene el efectivo | ERROR | `08` |
 | `ITI_C1` | ITI = IPX / IPM × 100, ±0,5 puntos | WARN | `08` |
 | `IDX_F3` | Frescura: el último mes de cada índice externo tiene menos de 100 días | WARN | `08` |
+| `BDP_S1` | Detalle de la BdP: saldo = crédito − débito en cada concepto, ±0,5 musd | WARN | `11` |
+| `BDP_C2` | Totales de servicios, ingreso primario y secundario = BdP normalizada, ±0,5 musd | WARN | `11` |
 | `GEO_P1` | Todo país reportado (tipo PAIS) está resuelto contra `ref.dim_pais` | WARN | `09` |
 | `IED_K1` | Cada periodo de la inversión directa tiene el TOTAL por rama y por país | ERROR | `10` |
 | `IED_J1` | Cada agrupación (región, TOTAL) es la suma de sus miembros, y el TOTAL por rama la de las 9 ramas, ±0,5 musd | WARN | `10` |
@@ -88,6 +90,11 @@ esperada. ITI = IPX / IPM × 100 en todos los meses.
 entre 0,5 y 1,6 musd: son dos archivos del BCE y queda como aviso. La inversión directa
 cuadra en todos los niveles y coincide con la BdP (`IED_C1`); todos sus países y ramas se
 resuelven contra `ref` (`GEO_P1`, `IED_R1` en 0).
+
+**Detalle de la BdP (2026-12-06):** `BDP_S1` y `BDP_C2` en 0. Quedan como avisos
+conocidos del financiamiento excepcional: `BCE_J1` (2 filas, 2020-III) y `BCE_T2` (20 filas:
+el anual de 2020 reparte distinto entre amortizaciones e intereses, y la acumulación de
+atrasos de 2017 y 2018 difiere de la suma de trimestres).
 
 ## Reglas pendientes (con su fuente)
 

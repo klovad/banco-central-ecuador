@@ -1,7 +1,7 @@
 # Modelo de datos: dominio Banco Central
 
 **Estado:** dominio **aprobado** el 2026-11-30 (decisión global G14). Implementadas las
-migraciones `sql/01` a `sql/10` (§7). BC-D2 y BC-D3 siguen abiertas con su propuesta
+migraciones `sql/01` a `sql/11` (§7). BC-D2 y BC-D3 siguen abiertas con su propuesta
 (`decisiones.md`); BC-D4 quedó resuelta con `ref.puente_rama_bce_ciiu`.
 
 Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
@@ -29,7 +29,7 @@ Comunes desde `ref` (solo lectura): `ref.dim_fecha`, `ref.dim_actividad`, `ref.d
 
 | Tabla | Grano | Contenido |
 |---|---|---|
-| `dim_cuadro` | cuadro publicado | `codigo_cuadro` (`RESERVAS_INTERNACIONALES`, `RESERVA_MONETARIA_HISTORICA`, `OFERTA_MONETARIA`, `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO`, `BDP_NORMALIZADA`, `PII`, `BIENES`, `DEUDA_EXTERNA_TOTAL`, `DEUDA_EXTERNA_PUBLICA`), título literal, metodología (MBP6, MEMF), unidad publicada, frecuencia, `naturaleza` (`SALDO` o `FLUJO`) y archivo de origen |
+| `dim_cuadro` | cuadro publicado | `codigo_cuadro` (`RESERVAS_INTERNACIONALES`, `RESERVA_MONETARIA_HISTORICA`, `OFERTA_MONETARIA`, `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO`, `BDP_NORMALIZADA`, `PII`, `BIENES`, `SERVICIOS`, `INGRESO_PRIMARIO`, `INGRESO_SECUNDARIO`, `FINANCIAMIENTO_EXCEPCIONAL`, `DEUDA_EXTERNA_TOTAL`, `DEUDA_EXTERNA_PUBLICA`), título literal, metodología (MBP6, MEMF), unidad publicada, frecuencia, `naturaleza` (`SALDO` o `FLUJO`) y archivo de origen |
 | `dim_rubro` | cuadro × código de rubro | Etiqueta limpia y literal, código reconstruido del prefijo (`1.1`, `III`, `c.1.2`), `nivel`, `rubro_padre_id`, `orden`, `signo` (sale de la fórmula del padre), `notas_pie` (los `(2) (3)` separados de la etiqueta) y `cuadra_con_hijos` (false si el rubro no es la suma de sus componentes, como la base monetaria) |
 | `dim_rama_bce` | rama literal | Las 9 ramas de la IED y TOTAL, con `rama_bce_norm`, la llave de `ref.puente_rama_bce_ciiu` (una rama puede tener varias secciones CIIU; no se reparte, BC13) |
 | `dim_pais_reportado` | nombre literal | Patrón G12: nombre tal cual, `tipo` (`PAIS`, `REGION`, `AGREGADO`) según la estructura del cuadro, `pais_id` (FK a `ref.dim_pais`) y `estado_resolucion` (`RESUELTA`, `PENDIENTE_REF` mientras `ref.dim_pais` no exista, `NO_RESUELTA` sin alias, `NO_APLICA` para regiones y agregados) |
@@ -80,7 +80,7 @@ Ver `calidad_datos.md`.
 | Fuente | Cuadros | Estado |
 |---|---|---|
 | `reservas` | `RESERVAS_INTERNACIONALES` (mensual 2000-01 a 2026-10 y anual 2000–2025), `RESERVA_MONETARIA_HISTORICA` (anual 1927–1999, mensual 1990–1999, solo en staging) | **Cargada** (2026-11-30): 3.163 valores en consumo, la historia 1927–1999 en consumo desde el 2026-12-02. Vista `vw_reservas_mes` |
-| `balanza_pagos` | `BDP_NORMALIZADA`, `PII`, `BIENES` (trimestral 2016-I a 2026-II y anual 2016–2025, boletín 96) | **Cargada** (2026-12-01): 13.034 valores. Vista `vw_balanza_pagos_trimestre` |
+| `balanza_pagos` | `BDP_NORMALIZADA`, `PII`, `BIENES`, `SERVICIOS`, `INGRESO_PRIMARIO`, `INGRESO_SECUNDARIO`, `FINANCIAMIENTO_EXCEPCIONAL` (trimestral 2016-I a 2026-II y anual 2016–2025, boletín 96) | **Cargada** (2026-12-01; detalle 2026-12-06): 25.930 valores. Vista `vw_balanza_pagos_trimestre` |
 | `deuda_externa` | `DEUDA_EXTERNA_TOTAL` (mensual 2008-01 a 2026-09), `DEUDA_EXTERNA_PUBLICA` (anual 1996–2025; mensual 2000-01 a 2026-09) | **Cargada** (2026-12-02): 6.291 valores. Vista `vw_deuda_externa_mes` |
 | `tipo_cambio_real` | `ITCER_EFECTIVO`, `ITCER_BILATERAL` (16 socios; anual 1995–2025 y mensual 1995-01 a 2026-10) | **Cargada** (2026-12-02): 7.021 valores desde 1995; socios resueltos contra `ref.dim_pais`. Vistas `vw_indice_externo`, `vw_indices_externos_mes` |
 | `precios_comercio_exterior` | `IPX`, `IPM`, `ITI` (mensual 1990-01 a 2026-09) | **Cargada** (2026-12-02): 1.323 valores desde 1990 |
