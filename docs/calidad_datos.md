@@ -38,6 +38,8 @@ estaba); **WARN** publica y registra (contrato §5, G8).
 | `DEU_K1` | Cada mes de la deuda total tiene pública, privada y total; cada periodo de la deuda pública, su saldo final | ERROR | `07` |
 | `DEU_I2` | Deuda pública: saldo inicial del año = saldo final del año anterior, ±0,5 musd | WARN | `07` |
 | `DEU_C1` | Deuda pública de la deuda total = saldo final más atrasos de intereses (`p`) del movimiento, ±0,5 musd | WARN | `07` |
+| `DEU_C2` | Deuda privada de la deuda total = saldo final (`m`) del movimiento de la deuda privada, ±0,5 musd | WARN | `12` |
+| `DEU_I3` | Deuda privada: saldo inicial del año = saldo final del año anterior, ±0,5 musd | WARN | `12` |
 | `DEU_F1` | Frescura: el último mes de la deuda externa total tiene menos de 100 días | WARN | `07` |
 | `IDX_F1` | Valores de índices en staging sin fecha en `ref.dim_fecha` (1990–1999, BC6) | WARN | `08` |
 | `IDX_F2` | Todo valor de índice en staging con fecha válida llegó a `fact_indice_externo` | ERROR | `08` |

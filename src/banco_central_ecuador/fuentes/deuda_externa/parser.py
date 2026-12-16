@@ -7,6 +7,8 @@
   un bloque anual (1996–2025) y uno mensual (desde 2000-01) en la misma hoja. Las columnas
   se verifican por su letra de fórmula (`a`, `f=b+c+d+e`, `n=a+f-i+m`), y el árbol sigue
   esas fórmulas. La columna de % del PIB no se carga.
+- DeudaExternaPrivada.xlsx → DEUDA_EXTERNA_PRIVADA: movimiento de la deuda privada, con el
+  mismo formato (anual desde 2007, mensual desde 2008-01).
 
 **Los flujos mensuales son acumulados en el año.** En el bloque mensual, `SALDO INICIAL` es
 el del año y se repite en todos los meses, y desembolsos, amortizaciones, intereses y
@@ -55,6 +57,25 @@ PUBLICA = [
 ]
 
 
+# Mismo formato que la pública, sin atrasos de intereses y con amortizaciones e intereses
+# "no registrados". Fórmula de la fuente: m = a + d − h + l.
+PRIVADA = [
+    C(1, "a", "Saldo inicial del año", "a", "m"),
+    C(2, "b", "Desembolsos efectivos" + ACUM, "b", "d"),
+    C(3, "c", "Desembolsos refinanciados" + ACUM, "c", "d"),
+    C(4, "d", "Desembolsos" + ACUM, "d", "m"),
+    C(5, "e", "Amortizaciones efectivas" + ACUM, "e", "h"),
+    C(6, "f", "Amortizaciones refinanciadas y condonadas" + ACUM, "f", "h"),
+    C(7, "g", "Amortizaciones no registradas" + ACUM, "g", "h"),
+    C(8, "h", "Amortizaciones" + ACUM, "h", "m", -1),
+    C(9, "i", "Intereses efectivos" + ACUM, "i", "k"),
+    C(10, "j", "Intereses no registrados" + ACUM, "j", "k"),
+    C(11, "k", "Intereses" + ACUM, "k"),
+    C(12, "l", "Ajustes" + ACUM, "l", "m"),
+    C(13, "m", "Saldo final", "m"),
+]
+
+
 def _letra(celda: str, marca: str) -> bool:
     return texto(celda).split("=")[0].strip() == marca
 
@@ -63,6 +84,7 @@ def _letra(celda: str, marca: str) -> bool:
 ARCHIVOS = {
     "DeudaExternaTotalMensual.xlsx": ("DEUDA_EXTERNA_TOTAL", TOTAL, 1, coincide),
     "DeudaExternaPublica.xlsx": ("DEUDA_EXTERNA_PUBLICA", PUBLICA, 3, _letra),
+    "DeudaExternaPrivada.xlsx": ("DEUDA_EXTERNA_PRIVADA", PRIVADA, 3, _letra),
 }
 
 

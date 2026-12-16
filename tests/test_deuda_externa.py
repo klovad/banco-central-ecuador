@@ -91,3 +91,12 @@ def test_publica_letra_cambiada_falla():
     with pytest.raises(ValueError, match="se esperaba 'o'"):
         leer_largo([(), (), (), tuple(letras), (1996,) + (1,) * 16], "DP", "f.xlsx",
                    p.PUBLICA, 3, p._letra)  # fmt: skip
+
+
+def test_privada_sigue_la_formula_de_la_fuente():
+    padres = {c.codigo: c.padre for c in p.PRIVADA}
+    signos = {c.codigo: c.signo for c in p.PRIVADA}
+    assert [k for k, v in padres.items() if v == "m"] == ["a", "d", "h", "l"]
+    assert signos["h"] == -1
+    assert {k for k, v in padres.items() if v is None} == {"k", "m"}
+    assert [c.marca for c in p.PRIVADA] == list("abcdefghijklm")

@@ -37,6 +37,16 @@
   intereses (`p`); el saldo inicial no empalma con el final del año anterior en 2019
   (+1.944 musd) y 2021 (−557 musd).
 
+## Deuda privada (2026-12-12)
+
+- `DeudaExternaPrivada.xlsx` (página `/movimiento-de-la-deuda-externa-privada/`) →
+  `DEUDA_EXTERNA_PRIVADA` (migración `sql/12`): mismo formato que la pública, anual desde
+  2007 y mensual desde 2008-01, con flujos acumulados en el año (BC11). Códigos `a` … `m`,
+  con amortizaciones e intereses "no registrados"; fórmula de la fuente m = a + d − h + l.
+- Hallazgos: cuadra en todos los periodos, el anual es igual a diciembre, el saldo final
+  coincide con la deuda privada de la deuda total (`DEU_C2`) y el saldo inicial empalma con
+  el final del año anterior en todos los años (`DEU_I3`).
+
 ## Para el modelo
 
 - Cuadros `DEUDA_EXTERNA_TOTAL` (saldo) y `DEUDA_EXTERNA_PUBLICA` (saldo y flujos por
