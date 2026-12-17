@@ -48,6 +48,9 @@ estaba); **WARN** publica y registra (contrato §5, G8).
 | `IDX_F3` | Frescura: el último mes de cada índice externo tiene menos de 100 días | WARN | `08` |
 | `BDP_S1` | Detalle de la BdP: saldo = crédito − débito en cada concepto, ±0,5 musd | WARN | `11` |
 | `BDP_C2` | Totales de servicios, ingreso primario y secundario = BdP normalizada, ±0,5 musd | WARN | `11` |
+| `MDE_K1` | Cada periodo del movimiento de la deuda tiene el total I + II + III con saldo final | ERROR | `13` |
+| `MDE_J1` | Movimiento de la deuda: subtotales, totales de sección y total cuadran con sus miembros, ±0,002 musd | WARN | `13` |
+| `MDE_T1` | Movimiento de la deuda: saldo final anual = el del IV trimestre, por sección, ±0,5 musd | WARN | `13` |
 | `GEO_P1` | Todo país reportado (tipo PAIS) está resuelto contra `ref.dim_pais` | WARN | `09` |
 | `IED_K1` | Cada periodo de la inversión directa tiene el TOTAL por rama y por país | ERROR | `10` |
 | `IED_J1` | Cada agrupación (región, TOTAL) es la suma de sus miembros, y el TOTAL por rama la de las 9 ramas, ±0,5 musd | WARN | `10` |
@@ -97,6 +100,12 @@ resuelven contra `ref` (`GEO_P1`, `IED_R1` en 0).
 conocidos del financiamiento excepcional: `BCE_J1` (2 filas, 2020-III) y `BCE_T2` (20 filas:
 el anual de 2020 reparte distinto entre amortizaciones e intereses, y la acumulación de
 atrasos de 2017 y 2018 difiere de la suma de trimestres).
+
+**Movimiento de la deuda (2026-12-16):** `MDE_J1` encuentra una diferencia (total de
+cartera 2018, saldo más atrasos: 3.000 millones) y `MDE_T1` ocho (2021, 2024 y 2025; en
+2025 la hoja anual tiene 2.284 musd más en préstamos que la del IV trimestre). Son de la
+fuente y quedan como avisos. Se probó comparar el total con la deuda pública de
+`DeudaExternaPublica.xlsx` y no es una identidad (67.223 frente a 52.534 musd en 2026-II).
 
 ## Reglas pendientes (con su fuente)
 

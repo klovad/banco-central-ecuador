@@ -64,8 +64,8 @@
   excepcional, 2020-III no cuadra por 1,01 musd y el anual de 2020 reparte unos 188 musd
   distinto que los trimestres entre amortizaciones e intereses (avisos `BCE_J1`,
   `BCE_T2`).
-- `9_Movimiento_Deuda.xlsx` queda fuera: una hoja por periodo, en miles de USD, con detalle
-  por bono cuyos nombres cambian entre periodos. Pide una fuente propia.
+- `9_Movimiento_Deuda.xlsx` va en su propia fuente, `movimiento_deuda`
+  (`bce_movimiento_deuda.md`, BC15).
 
 ## Para el modelo
 

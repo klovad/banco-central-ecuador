@@ -1,7 +1,7 @@
 # Modelo de datos: dominio Banco Central
 
 **Estado:** dominio **aprobado** el 2026-11-30 (decisión global G14). Implementadas las
-migraciones `sql/01` a `sql/12` (§7). BC-D2 y BC-D3 siguen abiertas con su propuesta
+migraciones `sql/01` a `sql/13` (§7). BC-D2 y BC-D3 siguen abiertas con su propuesta
 (`decisiones.md`); BC-D4 quedó resuelta con `ref.puente_rama_bce_ciiu`.
 
 Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
@@ -16,7 +16,8 @@ Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
 | El país frente al resto del mundo | Balanza de pagos, posición de inversión internacional, bienes | `fact_cuadro_periodo` |
 | | Deuda externa total y pública | `fact_cuadro_periodo` |
 | | Inversión directa por rama y por país | `fact_inversion_directa_rama`, `fact_inversion_directa_pais` |
-| | Tipo de cambio real, precios de comercio exterior | `fact_indice_externo` |
+| | Tipo de cambio real, precios de comercio exterior | `fact_deuda_instrumento` | `fecha_id` × `periodicidad` × `instrumento_deuda_id` × `concepto_deuda_id` | `valor_musd` | Movimiento de la deuda externa pública por instrumento; miles de USD / 1.000; flujos del periodo (BC15) |
+| `fact_indice_externo` |
 
 **Fuera de alcance (G14):** tasas de interés y sistema financiero (hojas IMS4–IMS7, IMS9,
 IMS11–IMS14 del reporte monetario) → bancos; remesas parroquiales, IPC y salarios de la
@@ -33,6 +34,8 @@ Comunes desde `ref` (solo lectura): `ref.dim_fecha`, `ref.dim_actividad`, `ref.d
 | `dim_rubro` | cuadro × código de rubro | Etiqueta limpia y literal, código reconstruido del prefijo (`1.1`, `III`, `c.1.2`), `nivel`, `rubro_padre_id`, `orden`, `signo` (sale de la fórmula del padre), `notas_pie` (los `(2) (3)` separados de la etiqueta) y `cuadra_con_hijos` (false si el rubro no es la suma de sus componentes, como la base monetaria) |
 | `dim_rama_bce` | rama literal | Las 9 ramas de la IED y TOTAL, con `rama_bce_norm`, la llave de `ref.puente_rama_bce_ciiu` (una rama puede tener varias secciones CIIU; no se reparte, BC13) |
 | `dim_pais_reportado` | nombre literal | Patrón G12: nombre tal cual, `tipo` (`PAIS`, `REGION`, `AGREGADO`) según la estructura del cuadro, `pais_id` (FK a `ref.dim_pais`) y `estado_resolucion` (`RESUELTA`, `PENDIENTE_REF` mientras `ref.dim_pais` no exista, `NO_RESUELTA` sin alias, `NO_APLICA` para regiones y agregados) |
+| `dim_instrumento_deuda` | sección × agrupación × instrumento | Instrumentos y deudores del movimiento de la deuda, descubiertos en la carga, con `nivel` (`INSTRUMENTO`, `SUBTOTAL`, `TOTAL_SECCION`, `TOTAL`) (BC15) |
+| `dim_concepto_deuda` | concepto | Las 25 columnas del movimiento de la deuda, con las variantes de encabezado como conceptos distintos (BC15) |
 | `dim_indice_externo` | índice | `ITCER_EFECTIVO`, `ITCER_BILATERAL`, `IPX`, `IPM`, `ITI`, con su año base (ITCER 2018 = 100; IPX/IPM/ITI enero–diciembre 2024 = 100) |
 
 ## 3. Hechos
@@ -82,6 +85,7 @@ Ver `calidad_datos.md`.
 | `reservas` | `RESERVAS_INTERNACIONALES` (mensual 2000-01 a 2026-10 y anual 2000–2025), `RESERVA_MONETARIA_HISTORICA` (anual 1927–1999, mensual 1990–1999, solo en staging) | **Cargada** (2026-11-30): 3.163 valores en consumo, la historia 1927–1999 en consumo desde el 2026-12-02. Vista `vw_reservas_mes` |
 | `balanza_pagos` | `BDP_NORMALIZADA`, `PII`, `BIENES`, `SERVICIOS`, `INGRESO_PRIMARIO`, `INGRESO_SECUNDARIO`, `FINANCIAMIENTO_EXCEPCIONAL` (trimestral 2016-I a 2026-II y anual 2016–2025, boletín 96) | **Cargada** (2026-12-01; detalle 2026-12-06): 25.930 valores. Vista `vw_balanza_pagos_trimestre` |
 | `deuda_externa` | `DEUDA_EXTERNA_TOTAL` (mensual 2008-01 a 2026-09), `DEUDA_EXTERNA_PUBLICA` (anual 1996–2025; mensual 2000-01 a 2026-09), `DEUDA_EXTERNA_PRIVADA` (anual 2007–2025; mensual 2008-01 a 2026-09) | **Cargada** (2026-12-02; privada 2026-12-12): 9.462 valores. Vista `vw_deuda_externa_mes` |
+| `movimiento_deuda` | Movimiento de la deuda externa pública por instrumento (trimestral 2016-I a 2026-II y anual 2016–2025, boletín 96) | **Cargada** (2026-12-16): 33.188 valores, 56 instrumentos. Vista `vw_deuda_instrumento` |
 | `tipo_cambio_real` | `ITCER_EFECTIVO`, `ITCER_BILATERAL` (16 socios; anual 1995–2025 y mensual 1995-01 a 2026-10) | **Cargada** (2026-12-02): 7.021 valores desde 1995; socios resueltos contra `ref.dim_pais`. Vistas `vw_indice_externo`, `vw_indices_externos_mes` |
 | `precios_comercio_exterior` | `IPX`, `IPM`, `ITI` (mensual 1990-01 a 2026-09) | **Cargada** (2026-12-02): 1.323 valores desde 1990 |
 | `inversion_directa` | Por rama (9 ramas y TOTAL) y por país (57 países, 7 regiones, 8 agregados); anual 2000–2025 y trimestral 2000-I a 2026-II | **Cargada** (2026-12-02): 10.692 valores; todos los países y ramas resueltos contra `ref`. Vistas `vw_inversion_directa_rama`, `vw_inversion_directa_pais` |

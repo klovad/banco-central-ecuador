@@ -8,6 +8,7 @@ from banco_central_ecuador.fuentes.balanza_pagos import BalanzaPagos
 from banco_central_ecuador.fuentes.base import Archivo, Fuente
 from banco_central_ecuador.fuentes.deuda_externa import DeudaExterna
 from banco_central_ecuador.fuentes.inversion_directa import InversionDirecta
+from banco_central_ecuador.fuentes.movimiento_deuda import MovimientoDeuda
 from banco_central_ecuador.fuentes.precios_comercio_exterior import (
     PreciosComercioExterior,
 )
@@ -20,6 +21,7 @@ FUENTES: dict[str, type[Fuente]] = {
     ReporteMonetario.nombre: ReporteMonetario,
     BalanzaPagos.nombre: BalanzaPagos,
     DeudaExterna.nombre: DeudaExterna,
+    MovimientoDeuda.nombre: MovimientoDeuda,
     InversionDirecta.nombre: InversionDirecta,
     TipoCambioReal.nombre: TipoCambioReal,
     PreciosComercioExterior.nombre: PreciosComercioExterior,

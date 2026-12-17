@@ -152,6 +152,22 @@ agrega alias), refrescar fuente por fuente fallaría: las demás aún no se refr
 comando `banco-central-ecuador refrescar` pasa staging a consumo en todas las fuentes en
 una sola transacción y después corre las reglas (ERROR revierte todo). No lee archivos.
 
+## BC15. Movimiento de la deuda: hecho propio, instrumentos descubiertos y conceptos por encabezado
+
+**Decisión (2026-12-16, aprobada por el usuario):** el movimiento de la deuda externa
+pública por instrumento (`9_Movimiento_Deuda.xlsx`) va a `fact_deuda_instrumento`
+(periodo × instrumento × concepto, millones de USD), con `dim_instrumento_deuda` (sección,
+agrupación, instrumento, nivel) y `dim_concepto_deuda`. No cabe en `fact_cuadro_periodo`:
+es una matriz de instrumentos × 25 conceptos.
+
+- Los instrumentos no se declaran (cambian entre periodos): se descubren, y la estructura
+  se reconoce por las filas de subtotal de sector (las 25 columnas llenas) y de total. Los
+  totales se guardan con su `nivel`; `MDE_J1` verifica cada suma.
+- Cada columna se identifica por la etiqueta de su encabezado. El BCE cambió cinco columnas
+  entre 2016 y 2020; las variantes son conceptos distintos (p. ej. `DES_BYS` y `DES_REF`),
+  porque nada en la fuente dice que equivalgan (G7).
+- Los flujos son del periodo de la hoja (trimestre o año), no acumulados.
+
 ## Pendientes (propuesta vigente hasta que el usuario decida)
 
 - **BC-D2. Revisiones:** el hecho guarda el último valor publicado; las revisiones quedan en
