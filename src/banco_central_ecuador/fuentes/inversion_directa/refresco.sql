@@ -15,13 +15,18 @@ WHERE cuadro = 'PAIS'
 ON CONFLICT (nombre_reportado) DO NOTHING;
 
 UPDATE banco_central.dim_pais_reportado d
-SET pais_id = a.pais_id,
-    estado_resolucion = CASE WHEN a.pais_id IS NULL THEN 'NO_RESUELTA' ELSE 'RESUELTA' END
-FROM banco_central.dim_pais_reportado d2
-LEFT JOIN ref.alias_pais a ON a.nombre_norm = d2.nombre_norm
-WHERE d2.pais_reportado_id = d.pais_reportado_id AND d.tipo = 'PAIS'
-  AND (d.pais_id IS DISTINCT FROM a.pais_id
-       OR d.estado_resolucion <> CASE WHEN a.pais_id IS NULL THEN 'NO_RESUELTA' ELSE 'RESUELTA' END);
+SET pais_id = r.pais_id,
+    estado_resolucion = CASE WHEN r.pais_id IS NULL THEN 'NO_RESUELTA' ELSE 'RESUELTA' END
+FROM (
+    SELECT d2.pais_reportado_id, coalesce(pi.pais_id, a.pais_id) AS pais_id
+    FROM banco_central.dim_pais_reportado d2
+    LEFT JOIN ref.dim_pais pi ON pi.alfa3 = d2.alfa3_fuente
+    LEFT JOIN ref.alias_pais a ON a.nombre_norm = d2.nombre_norm
+    WHERE d2.tipo = 'PAIS'
+) r
+WHERE r.pais_reportado_id = d.pais_reportado_id
+  AND (d.pais_id IS DISTINCT FROM r.pais_id
+       OR d.estado_resolucion <> CASE WHEN r.pais_id IS NULL THEN 'NO_RESUELTA' ELSE 'RESUELTA' END);
 
 INSERT INTO banco_central.fact_inversion_directa_rama AS f
     (fecha_id, periodicidad, rama_bce_id, flujo_neto_musd, fecha_publicacion, source_file)

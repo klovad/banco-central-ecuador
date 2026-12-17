@@ -51,6 +51,13 @@ estaba); **WARN** publica y registra (contrato §5, G8).
 | `MDE_K1` | Cada periodo del movimiento de la deuda tiene el total I + II + III con saldo final | ERROR | `13` |
 | `MDE_J1` | Movimiento de la deuda: subtotales, totales de sección y total cuadran con sus miembros, ±0,002 musd | WARN | `13` |
 | `MDE_T1` | Movimiento de la deuda: saldo final anual = el del IV trimestre, por sección, ±0,5 musd | WARN | `13` |
+| `DIV_K1` | Cada periodo de divisas tiene el TOTAL de compras y de ventas | ERROR | `14` |
+| `DIV_J1` | Divisas: la suma de las monedas en USD es el TOTAL, ±10 USD | WARN | `14` |
+| `DIV_T1` | Divisas: meses → trimestre y trimestres → año, ±1.000 USD | WARN | `14` |
+| `DIV_F1` | Frescura de divisas: último mes con menos de 100 días | WARN | `14` |
+| `COM_J1` | Comercio por países: petroleras + no petroleras = total, ±0,5 musd | WARN | `15` |
+| `COM_C1` | Comercio por países: total a fin de trimestre = mercancías SENAE de BIENES, ±1 musd | WARN | `15` |
+| `COM_F1` | Frescura del comercio por países: último corte con menos de 120 días | WARN | `15` |
 | `GEO_P1` | Todo país reportado (tipo PAIS) está resuelto contra `ref.dim_pais` | WARN | `09` |
 | `IED_K1` | Cada periodo de la inversión directa tiene el TOTAL por rama y por país | ERROR | `10` |
 | `IED_J1` | Cada agrupación (región, TOTAL) es la suma de sus miembros, y el TOTAL por rama la de las 9 ramas, ±0,5 musd | WARN | `10` |
@@ -106,6 +113,10 @@ cartera 2018, saldo más atrasos: 3.000 millones) y `MDE_T1` ocho (2021, 2024 y 
 2025 la hoja anual tiene 2.284 musd más en préstamos que la del IV trimestre). Son de la
 fuente y quedan como avisos. Se probó comparar el total con la deuda pública de
 `DeudaExternaPublica.xlsx` y no es una identidad (67.223 frente a 52.534 musd en 2026-II).
+
+**Fuentes HTML (2026-12-16):** `DIV_J1`, `COM_J1`, `COM_C1` y `GEO_P1` en 0. `DIV_T1`
+marca 13 diferencias entre meses, trimestres y años de divisas (revisiones entre
+publicaciones; la mayor, 0,5 %).
 
 ## Reglas pendientes (con su fuente)
 

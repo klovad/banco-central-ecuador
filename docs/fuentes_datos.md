@@ -14,8 +14,8 @@ páginas índice traen los enlaces en el HTML (no hace falta navegador automatiz
 | P2 | `tipo_cambio_real` | `informacioneconomica/SectorExterno/IndicesTipoCambioReal-2018_100.xlsx` | Anual 1995–2025; mensual 1995-01 a 2026-10 | [`fuentes/bce_tipo_cambio_real.md`](fuentes/bce_tipo_cambio_real.md) — **cargada** |
 | P2 | `precios_comercio_exterior` | `informacioneconomica/SectorExterno/IndicesPrecios/sh_indices_precios_ce_ti.xlsx` | Mensual 1990-01 a 2026-09 | [`fuentes/bce_precios_comercio_exterior.md`](fuentes/bce_precios_comercio_exterior.md) — **cargada** |
 | P2 | `movimiento_deuda` | `Estadisticas/SectorExterno/BalanzaPagos/boletin{NN}/9_Movimiento_Deuda.xlsx` | Trimestral 2016-I a 2026-II y anual 2016–2025 (una hoja por periodo) | [`fuentes/bce_movimiento_deuda.md`](fuentes/bce_movimiento_deuda.md) — **cargada** |
-| P3 | Divisas negociadas | `MercadosInternacionales/Cotizaciones/CantidadesNegociadas/cane*.htm` | Mensual y trimestral (HTML) | Sin perfilar |
-| P3 | Balanza comercial por países | `.../BalanzaPagos/balanzaComercial/ebcaAAAAMM.html` | Mensual (HTML; antes PDF) | Sin perfilar |
+| P3 | `divisas_negociadas` | `MercadosInternacionales/Cotizaciones/CantidadesNegociadas/cane*.htm` | Mensual 2010-01 a 2026-09; trimestral y anual (HTML) | [`fuentes/bce_divisas_negociadas.md`](fuentes/bce_divisas_negociadas.md) — **cargada** |
+| P3 | `balanza_comercial_paises` | `.../BalanzaPagos/balanzaComercial/ebcaAAAAMM.html` | Acumulado del año, cortes 2025-11 a 2026-10 (HTML; antes PDF, no se carga) | [`fuentes/bce_balanza_comercial_paises.md`](fuentes/bce_balanza_comercial_paises.md) — **cargada** |
 | P3 | Deuda externa privada (movimiento), servicios, ingreso primario y secundario de la BdP | Mismo boletín y carpeta | — | Sin perfilar |
 
 ## Fuera de alcance (G14)

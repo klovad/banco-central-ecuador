@@ -168,6 +168,26 @@ es una matriz de instrumentos × 25 conceptos.
   porque nada en la fuente dice que equivalgan (G7).
 - Los flujos son del periodo de la hoja (trimestre o año), no acumulados.
 
+## BC16. Divisas negociadas: hecho propio por moneda y operación
+
+**Decisión (2026-12-16, aprobada por el usuario):** `fact_divisas_negociadas` (periodo ×
+moneda × operación) con el monto en la moneda y en USD, en unidades (no millones, como los
+publica el BCE). La cotización implícita no se guarda (BC5). `dim_moneda` por código ISO
+4217 tomado de la etiqueta o, si falta, de la equivalencia que el BCE publica en otras
+páginas. Se guardan las tres periodicidades que publica el BCE por separado; no se suman
+meses para armar trimestres.
+
+## BC17. Comercio por países: acumulado del año de los mapas del informe
+
+**Decisión (2026-12-16, aprobada por el usuario):** `fact_comercio_pais` (corte × flujo ×
+grupo × país) con el FOB acumulado del año tal como lo publican los mapas del informe
+HTML (como BC11: no se resta para obtener el mes). No se cargan los mapas de balanza (X − M),
+ni las series mensuales de los principales socios, ni las tablas. El país reportado es el
+nombre propio de cada entrada; el código ISO del mapa se usa solo si corresponde a ese
+nombre, porque el BCE lo asigna por geometría (Guayana Francesa → `FRA`). La resolución de
+`dim_pais_reportado` en todas las fuentes usa el alfa-3 de la fuente si existe y si no el
+alias.
+
 ## Pendientes (propuesta vigente hasta que el usuario decida)
 
 - **BC-D2. Revisiones:** el hecho guarda el último valor publicado; las revisiones quedan en

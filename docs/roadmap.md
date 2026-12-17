@@ -31,5 +31,5 @@ Alcance: el BCE como agente y el país frente al resto del mundo. Lo global est�
 - [x] Detalle del boletín de BdP: servicios, ingreso primario y secundario, financiamiento excepcional (`sql/11`, 2026-12-06).
 - [x] Deuda externa privada (`sql/12`, 2026-12-12).
 - [x] **Movimiento de la deuda por instrumento** (`sql/13`, `fuentes/movimiento_deuda/`): `fact_deuda_instrumento`, `vw_deuda_instrumento` (BC15, 2026-12-16).
-- [ ] Divisas negociadas y balanza comercial por países (HTML).
+- [x] **Divisas negociadas** (`sql/14`, BC16) y **balanza comercial por países** (`sql/15`, BC17), desde las páginas HTML (2026-12-16).
 - [ ] Vistas `llm.*` para el asistente.
