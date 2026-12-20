@@ -1,0 +1,29 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-unit:
+    # pytest -m "not integration": parsers con hojas sintéticas, lectores de cuadros,
+    # periodos, normalización y el detector de migraciones que escriben en `ref`. Sin base y
+    # sin red: las fuentes del BCE no se descargan en CI.
+    #
+    # No hay job de integración: la base compartida necesita el esquema `ref` de
+    # empresas-ecuador (fechas, países, CIIU), que este repo no crea (G3). Las reglas de
+    # calidad se verifican en cada carga real (docs/calidad_datos.md).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias (uv.lock)
+        run: uv sync --locked
+
+      - name: pytest (unit)
+        run: uv run pytest -m "not integration" -v

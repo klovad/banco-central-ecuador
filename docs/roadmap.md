@@ -8,7 +8,7 @@ Alcance: el BCE como agente y el país frente al resto del mundo. Lo global est�
 - [x] Esqueleto desde hogares-ecuador (plantilla empresas-ecuador): `uv`, ruff, pytest, CLI (`fuentes`, `migrate`, `actualizar`) y `nucleo/` (2026-11-30).
 - [x] `sql/01`: esquemas `meta_banco_central`, `staging_banco_central` y `banco_central`, con la cuarentena `staging_banco_central.rechazo`, aplicado en la base compartida. `marts_lectura` solo ve `banco_central` (2026-11-30).
 - [x] Tests: ninguna migración escribe en `ref` ni en los esquemas de bancos.
-- [ ] CI (lint + test).
+- [x] CI (`.github/workflows/lint.yml` y `test.yml`): ruff y `pytest -m "not integration"`, sin base ni red, igual que benchmark-bancos (2026-12-19). Sin job de integración: necesitaría el esquema `ref` de empresas-ecuador. El repo aún no tiene remoto, así que no ha corrido en GitHub.
 
 ## Fase 1: fuentes P1
 
