@@ -13,7 +13,7 @@ un test lo verifica sobre `sql/`. `marts_lectura` ve solo `banco_central`.
 
 ## BC2. El agente es el BCE; alcance según G14
 
-**Decisión (2026-11-30, aprobada por el usuario):** el dominio modela al BCE como agente
+**Decisión (2026-11-30):** el dominio modela al BCE como agente
 (reservas, panoramas, oferta monetaria) y la relación del país con el resto del mundo que
 mide (balanza de pagos, PII, deuda externa, inversión directa, tipo de cambio real, precios
 de comercio exterior). Cuentas nacionales, IMAEc y MIP son de produccion (G17).
@@ -154,7 +154,7 @@ una sola transacción y después corre las reglas (ERROR revierte todo). No lee 
 
 ## BC15. Movimiento de la deuda: hecho propio, instrumentos descubiertos y conceptos por encabezado
 
-**Decisión (2026-12-16, aprobada por el usuario):** el movimiento de la deuda externa
+**Decisión (2026-12-16):** el movimiento de la deuda externa
 pública por instrumento (`9_Movimiento_Deuda.xlsx`) va a `fact_deuda_instrumento`
 (periodo × instrumento × concepto, millones de USD), con `dim_instrumento_deuda` (sección,
 agrupación, instrumento, nivel) y `dim_concepto_deuda`. No cabe en `fact_cuadro_periodo`:
@@ -170,7 +170,7 @@ es una matriz de instrumentos × 25 conceptos.
 
 ## BC16. Divisas negociadas: hecho propio por moneda y operación
 
-**Decisión (2026-12-16, aprobada por el usuario):** `fact_divisas_negociadas` (periodo ×
+**Decisión (2026-12-16):** `fact_divisas_negociadas` (periodo ×
 moneda × operación) con el monto en la moneda y en USD, en unidades (no millones, como los
 publica el BCE). La cotización implícita no se guarda (BC5). `dim_moneda` por código ISO
 4217 tomado de la etiqueta o, si falta, de la equivalencia que el BCE publica en otras
@@ -179,7 +179,7 @@ meses para armar trimestres.
 
 ## BC17. Comercio por países: acumulado del año de los mapas del informe
 
-**Decisión (2026-12-16, aprobada por el usuario):** `fact_comercio_pais` (corte × flujo ×
+**Decisión (2026-12-16):** `fact_comercio_pais` (corte × flujo ×
 grupo × país) con el FOB acumulado del año tal como lo publican los mapas del informe
 HTML (como BC11: no se resta para obtener el mes). No se cargan los mapas de balanza (X − M),
 ni las series mensuales de los principales socios, ni las tablas. El país reportado es el
@@ -188,7 +188,7 @@ nombre, porque el BCE lo asigna por geometría (Guayana Francesa → `FRA`). La 
 `dim_pais_reportado` en todas las fuentes usa el alfa-3 de la fuente si existe y si no el
 alias.
 
-## Pendientes (propuesta vigente hasta que el usuario decida)
+## Pendientes (se aplica la propuesta mientras no se decida)
 
 - **BC-D2. Revisiones:** el hecho guarda el último valor publicado; las revisiones quedan en
   staging por el CDC. Hogares hace lo mismo; se propuso como decisión global.
