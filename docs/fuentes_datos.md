@@ -22,4 +22,4 @@ páginas índice traen los enlaces en el HTML (no hace falta navegador automatiz
 
 Tasas de interés y sistema financiero → benchmark-bancos. Remesas parroquiales, IPC y
 cuadros de salarios de la IEM (4.2.x) → hogares-ecuador. Cuentas nacionales, IMAEc, MIP y
-petróleo → macro.
+petróleo → produccion.

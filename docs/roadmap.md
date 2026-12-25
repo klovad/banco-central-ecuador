@@ -32,4 +32,6 @@ Alcance: el BCE como agente y el país frente al resto del mundo. Lo global est�
 - [x] Deuda externa privada (`sql/12`, 2026-12-12).
 - [x] **Movimiento de la deuda por instrumento** (`sql/13`, `fuentes/movimiento_deuda/`): `fact_deuda_instrumento`, `vw_deuda_instrumento` (BC15, 2026-12-16).
 - [x] **Divisas negociadas** (`sql/14`, BC16) y **balanza comercial por países** (`sql/15`, BC17), desde las páginas HTML (2026-12-16).
-- [ ] Vistas `llm.*` para el asistente.
+- ~~Vistas `llm.*` para el asistente~~: descartado (G16). Las vistas de consulta son las
+  `banco_central.vw_*`.
+- [ ] Recibir `puente_rama_bce_ciiu` desde `ref` (G18), coordinado con el dueño de `ref`.

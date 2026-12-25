@@ -16,10 +16,10 @@ un test lo verifica sobre `sql/`. `marts_lectura` ve solo `banco_central`.
 **Decisión (2026-11-30, aprobada por el usuario):** el dominio modela al BCE como agente
 (reservas, panoramas, oferta monetaria) y la relación del país con el resto del mundo que
 mide (balanza de pagos, PII, deuda externa, inversión directa, tipo de cambio real, precios
-de comercio exterior). No es "macro": macro queda para cuentas nacionales, IMAEc y MIP.
+de comercio exterior). Cuentas nacionales, IMAEc y MIP son de produccion (G17).
 
 Lo que ya tiene dueño no se carga aquí: tasas y sistema financiero (bancos); remesas
-parroquiales, IPC y salarios de la IEM (hogares, G13); cuentas nacionales (macro).
+parroquiales, IPC y salarios de la IEM (hogares, G13); cuentas nacionales (produccion; antes macro, G17).
 
 ## BC3. Un hecho genérico para los reportes jerárquicos
 
@@ -37,7 +37,7 @@ en la fuente) se divide entre 1.000 al cargar, y el `COMMENT` de la columna lo d
 ## BC5. Sin columnas derivadas
 
 **Decisión (2026-11-30):** no se cargan variaciones, "% del PIB" ni sumas que la fuente agrega
-(p. ej. saldo más atrasos). Se recalculan en vistas; el PIB será de macro.
+(p. ej. saldo más atrasos). Se recalculan en vistas; el PIB será de produccion.
 
 ## BC6. La historia anterior a 2000 espera a `ref.dim_fecha`
 

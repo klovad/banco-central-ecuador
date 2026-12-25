@@ -10,7 +10,7 @@ al BCE como agente económico y la relación del país con el resto del mundo qu
   de cambio real e índices de precios de comercio exterior.
 
 No carga lo que ya tiene dueño: tasas de interés y sistema financiero (benchmark-bancos),
-remesas por parroquia, IPC y salarios (hogares-ecuador), cuentas nacionales (macro).
+remesas por parroquia, IPC y salarios (hogares-ecuador), cuentas nacionales (produccion).
 El reparto está en [`../economia-ecuador-docs/dominios/banco_central.md`](../economia-ecuador-docs/dominios/banco_central.md)
 y en la decisión global G14.
 

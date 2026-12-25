@@ -23,7 +23,7 @@ Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
 
 **Fuera de alcance (G14):** tasas de interés y sistema financiero (hojas IMS4–IMS7, IMS9,
 IMS11–IMS14 del reporte monetario) → bancos; remesas parroquiales, IPC y salarios de la
-IEM → hogares; cuentas nacionales → macro.
+IEM → hogares; cuentas nacionales → produccion.
 
 ## 2. Dimensiones
 
@@ -54,7 +54,7 @@ marca "(1) Datos provisionales" o una nota sobre el periodo; si no, `definitiva`
 | `fact_inversion_directa_pais` | `fecha_id` × `periodicidad` × `pais_reportado_id` | `flujo_neto_musd`, `agrupacion_id` | Igual. Mezcla países, regiones y agregados; `agrupacion_id` es la región inmediata, y `vw_inversion_directa_pais.es_hoja` marca las filas que se pueden sumar sin contar dos veces (BC13) |
 | `fact_indice_externo` | `fecha_id` × `indice_externo_id` × `pais_reportado_id` × `periodicidad` (`MENSUAL`, `ANUAL`) | `valor_indice` | El ITCER efectivo y los IPX/IPM/ITI apuntan al país reportado `TODOS` (tipo `AGREGADO`). El ITCER anual se guarda como se publica: no es el promedio de los meses (BC12) |
 
-No se cargan columnas derivadas: variaciones, "% del PIB" (el PIB será de macro) ni
+No se cargan columnas derivadas: variaciones, "% del PIB" (el PIB será de produccion) ni
 "SALDO FINAL MAS ATRASOS". Para deflactar se lee `hogares.fact_ipc_indice_mes` (G13).
 
 ## 4. Vistas
