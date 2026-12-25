@@ -28,9 +28,10 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+from nucleo_ecuador.texto import normalizar_nombre
+
 from banco_central_ecuador.nucleo.cuadro import fin_de_mes
 from banco_central_ecuador.nucleo.largo import mes
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 _RE_WIDGET = re.compile(
     r'<script type="application/json" data-for="[^"]+">([\s\S]*?)</script>'

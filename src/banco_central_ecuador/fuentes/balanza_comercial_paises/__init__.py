@@ -15,13 +15,13 @@ from datetime import datetime
 from pathlib import Path
 
 import psycopg
+from nucleo_ecuador.carga import upsert_via_temp
+from nucleo_ecuador.texto import normalizar_nombre
 
 from banco_central_ecuador.config.settings import RAW_DIR
 from banco_central_ecuador.fuentes.balanza_comercial_paises import parser as p
 from banco_central_ecuador.fuentes.base import Archivo, Fuente, ResultadoCarga
 from banco_central_ecuador.nucleo import descarga, meta, refresco
-from banco_central_ecuador.nucleo.carga import upsert_via_temp
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 log = logging.getLogger(__name__)
 

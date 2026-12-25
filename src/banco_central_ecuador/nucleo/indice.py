@@ -13,10 +13,10 @@ from datetime import date
 from pathlib import Path
 
 import psycopg
+from nucleo_ecuador.carga import upsert_via_temp
+from nucleo_ecuador.texto import normalizar_nombre
 
 from banco_central_ecuador.nucleo import refresco
-from banco_central_ecuador.nucleo.carga import upsert_via_temp
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 REFRESCO = Path(__file__).with_name("indice_refresco.sql")
 TODOS = "TODOS"

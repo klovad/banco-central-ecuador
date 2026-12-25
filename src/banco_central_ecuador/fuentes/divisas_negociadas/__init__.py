@@ -15,13 +15,13 @@ from datetime import date
 from pathlib import Path
 
 import psycopg
+from nucleo_ecuador.carga import upsert_via_temp
+from nucleo_ecuador.fuente import Rechazo
 
 from banco_central_ecuador.config.settings import RAW_DIR
 from banco_central_ecuador.fuentes.base import Archivo, Fuente, ResultadoCarga
 from banco_central_ecuador.fuentes.divisas_negociadas import parser as p
 from banco_central_ecuador.nucleo import descarga, meta, refresco
-from banco_central_ecuador.nucleo.carga import upsert_via_temp
-from banco_central_ecuador.nucleo.rechazo import Rechazo
 
 log = logging.getLogger(__name__)
 

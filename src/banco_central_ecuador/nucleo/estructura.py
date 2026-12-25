@@ -31,6 +31,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
+from nucleo_ecuador.fuente import Rechazo
+from nucleo_ecuador.texto import normalizar_nombre
+
 from banco_central_ecuador.nucleo.cuadro import (
     SIN_DATO,
     Cuadro,
@@ -40,8 +43,6 @@ from banco_central_ecuador.nucleo.cuadro import (
     fin_de_mes,
     texto,
 )
-from banco_central_ecuador.nucleo.rechazo import Rechazo
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 
 @dataclass(frozen=True)

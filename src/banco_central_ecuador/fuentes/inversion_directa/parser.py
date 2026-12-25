@@ -20,10 +20,10 @@ from datetime import date
 from pathlib import Path
 
 import openpyxl
+from nucleo_ecuador.texto import normalizar_nombre
 
 from banco_central_ecuador.nucleo.estructura import Linea as L
 from banco_central_ecuador.nucleo.estructura import leer_estructura
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 RAMAS = [
     "Agricultura, silvicultura, caza y pesca", "Comercio", "Construcción",

@@ -21,6 +21,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 
+from nucleo_ecuador.fuente import Rechazo
+from nucleo_ecuador.texto import normalizar_nombre
+
 from banco_central_ecuador.nucleo.cuadro import (
     MESES,
     SIN_DATO,
@@ -31,8 +34,6 @@ from banco_central_ecuador.nucleo.cuadro import (
     fin_de_mes,
     texto,
 )
-from banco_central_ecuador.nucleo.rechazo import Rechazo
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 MESES_LARGOS = {
     "ENERO": 1, "FEBRERO": 2, "MARZO": 3, "ABRIL": 4, "MAYO": 5, "JUNIO": 6, "JULIO": 7,

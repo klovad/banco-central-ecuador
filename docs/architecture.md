@@ -19,7 +19,7 @@ contenido.bce.fin.ec  (páginas índice HTML → enlaces .xlsx directos)
 | Ruta | Contenido |
 |---|---|
 | `src/banco_central_ecuador/fuentes/<nombre>/` | Una carpeta por fuente con `descubrir`/`descargar`/`cargar` (G5) y su `refresco.sql` |
-| `src/banco_central_ecuador/nucleo/` | Red con reintentos, `source_files`, COPY + CDC, calidad, normalización de texto |
+| `src/banco_central_ecuador/nucleo/` | Lo propio de estas fuentes: lectores de los cuadros del BCE. Lo común (descargas, COPY + CDC, calidad, migraciones, orquestación) viene del paquete [`nucleo-ecuador`](https://github.com/klovad/nucleo-ecuador) |
 | `sql/NN_*.sql` | Migraciones; registro en `meta_banco_central.schema_migrations` |
 
 ## Pieza común a casi todas las fuentes: lector de cuadros jerárquicos

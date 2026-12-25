@@ -52,7 +52,7 @@ ETIQUETAS_TOTAL_1927 = {"A": "Activos internacionales", "P": "Pasivos internacio
 
 
 def _norm(t: str) -> str:
-    from banco_central_ecuador.nucleo.texto import normalizar_nombre
+    from nucleo_ecuador.texto import normalizar_nombre
 
     return normalizar_nombre(t)
 

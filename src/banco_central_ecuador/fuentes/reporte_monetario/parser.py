@@ -17,6 +17,7 @@ from datetime import date
 from pathlib import Path
 
 import openpyxl
+from nucleo_ecuador.texto import normalizar_nombre
 
 from banco_central_ecuador.nucleo.cuadro import (
     MESES,
@@ -29,7 +30,6 @@ from banco_central_ecuador.nucleo.cuadro import (
     limpiar_etiqueta,
     texto,
 )
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 PANORAMAS = {
     "IMS3": "PANORAMA_BCE",

@@ -25,11 +25,12 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+from nucleo_ecuador.fuente import Rechazo
+from nucleo_ecuador.texto import normalizar_nombre
+
 from banco_central_ecuador.nucleo.cuadro import fin_de_mes
 from banco_central_ecuador.nucleo.html_tabla import decodificar, filas
 from banco_central_ecuador.nucleo.largo import mes
-from banco_central_ecuador.nucleo.rechazo import Rechazo
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 _ROMANOS = {"I": 1, "II": 2, "III": 3, "IV": 4}
 _RE_NOMBRES = (

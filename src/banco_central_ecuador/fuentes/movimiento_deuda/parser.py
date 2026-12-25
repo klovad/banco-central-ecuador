@@ -28,10 +28,10 @@ from datetime import date, datetime
 from pathlib import Path
 
 import openpyxl
+from nucleo_ecuador.texto import normalizar_nombre
 
 from banco_central_ecuador.nucleo.cuadro import es_numero, fin_de_mes, texto
 from banco_central_ecuador.nucleo.estructura import separar_notas
-from banco_central_ecuador.nucleo.texto import normalizar_nombre
 
 PRIMERA_COL, ULTIMA_COL = 2, 26
 FILAS_ENCABEZADO = (9, 10, 11)  # base 0: filas 10 a 12 de la hoja
