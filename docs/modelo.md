@@ -1,7 +1,7 @@
 # Modelo de datos: dominio Banco Central
 
 **Estado:** dominio **aprobado** el 2026-11-30 (decisión global G14). Implementadas las
-migraciones `sql/01` a `sql/15` (§7). BC-D2 y BC-D3 siguen abiertas con su propuesta
+migraciones `sql/01` a `sql/16` (§7). BC-D2 y BC-D3 siguen abiertas con su propuesta
 (`decisiones.md`); BC-D4 quedó resuelta con `ref.puente_rama_bce_ciiu`.
 
 Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
