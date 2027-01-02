@@ -137,7 +137,7 @@ años recientes. El hecho pasa a ser `fact_indice_externo` con `periodicidad` (`
   TOTAL sin contar dos veces. `IED_J1` verifica cada agrupación.
 - Las filas "Otros países" se repiten bajo cada región: se guardan como "Otros países
   (<REGIÓN>)", tipo AGREGADO.
-- Por rama, la correspondencia con la CIIU viene de `ref.puente_rama_bce_ciiu`. Las ramas
+- Por rama, la correspondencia con la CIIU viene de `banco_central.puente_rama_bce_ciiu` (BC18). Las ramas
   que abarcan varias secciones (p. ej. servicios comunales → O a U) **no se reparten** entre
   ellas: no hay dato para repartir (G7). Por eso no se hizo la vista
   `vw_inversion_directa_ciiu_anual` del modelo inicial; `vw_inversion_directa_rama` muestra
@@ -188,6 +188,16 @@ nombre, porque el BCE lo asigna por geometría (Guayana Francesa → `FRA`). La 
 `dim_pais_reportado` en todas las fuentes usa el alfa-3 de la fuente si existe y si no el
 alias.
 
+## BC18. El puente entre ramas y CIIU es de este repositorio
+
+**Decisión (2027-01-02):** `puente_rama_bce_ciiu` pasa de `ref` a `banco_central` (`sql/17`),
+porque ningún otro dominio la usa (G18). Son los mismos 19 pares.
+
+- Una rama nueva se agrega con una migración; `IED_R1` avisa si falta.
+- **Línea base** (`sql/linea_base/17_linea_base.sql`): en una base nueva reemplaza a las
+  migraciones 01 a 17, porque la 10 leía el puente de `ref`. Se comprobó que deja la misma
+  estructura y las mismas filas. Si `ref` no está cargado, se detiene y lo dice.
+
 ## Pendientes (se aplica la propuesta mientras no se decida)
 
 - **BC-D2. Revisiones:** el hecho guarda el último valor publicado; las revisiones quedan en
@@ -195,6 +205,6 @@ alias.
 - **BC-D3. Historia:** cargar la serie completa de cada archivo (reservas desde 1927, deuda
   pública desde 1996).
 - ~~**BC-D4. Puente de ramas**~~: resuelto el 2026-12-02. empresas-ecuador creó
-  `ref.puente_rama_bce_ciiu` (19 pares, EXACTA o APROXIMADA), incluida la sección K para
+  `ref.puente_rama_bce_ciiu` (19 pares, EXACTA o APROXIMADA; hoy en `banco_central`, BC18), incluida la sección K para
   "Servicios prestados a las empresas" (la nota 2 de la fuente dice que incluye las
   actividades financieras y de seguros).

@@ -25,7 +25,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "lxml", specifier = ">=5.0" },
-    { name = "nucleo-ecuador", git = "https://github.com/klovad/nucleo-ecuador?tag=v0.1.1" },
+    { name = "nucleo-ecuador", git = "https://github.com/klovad/nucleo-ecuador?tag=v0.2.0" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pandas", specifier = ">=2.2,<3" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.1,<4" },
@@ -327,8 +327,8 @@ wheels = [
 
 [[package]]
 name = "nucleo-ecuador"
-version = "0.1.1"
-source = { git = "https://github.com/klovad/nucleo-ecuador?tag=v0.1.1#fa7ad46dea709ea7ba7e15e08e481cd5336c48de" }
+version = "0.2.0"
+source = { git = "https://github.com/klovad/nucleo-ecuador?tag=v0.2.0#1aeff1a608d53a07f9c0a0498c10893c7a3b71c7" }
 dependencies = [
     { name = "pandas" },
     { name = "psycopg", extra = ["binary"] },

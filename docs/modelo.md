@@ -2,7 +2,7 @@
 
 **Estado:** dominio **aprobado** el 2026-11-30 (decisión global G14). Implementadas las
 migraciones `sql/01` a `sql/16` (§7). BC-D2 y BC-D3 siguen abiertas con su propuesta
-(`decisiones.md`); BC-D4 quedó resuelta con `ref.puente_rama_bce_ciiu`.
+(`decisiones.md`); BC-D4 quedó resuelta con `puente_rama_bce_ciiu` (BC18).
 
 Se basa en los perfiles reales de `docs/fuentes/` y cumple el contrato
 (`../economia-ecuador-docs/contrato_integracion.md`).
@@ -34,7 +34,7 @@ Comunes desde `ref` (solo lectura): `ref.dim_fecha`, `ref.dim_actividad`, `ref.d
 |---|---|---|
 | `dim_cuadro` | cuadro publicado | `codigo_cuadro` (`RESERVAS_INTERNACIONALES`, `RESERVA_MONETARIA_HISTORICA`, `OFERTA_MONETARIA`, `PANORAMA_BCE`, `PANORAMA_MONETARIO`, `PANORAMA_FINANCIERO`, `BDP_NORMALIZADA`, `PII`, `BIENES`, `SERVICIOS`, `INGRESO_PRIMARIO`, `INGRESO_SECUNDARIO`, `FINANCIAMIENTO_EXCEPCIONAL`, `DEUDA_EXTERNA_TOTAL`, `DEUDA_EXTERNA_PUBLICA`, `DEUDA_EXTERNA_PRIVADA`), título literal, metodología (MBP6, MEMF), unidad publicada, frecuencia, `naturaleza` (`SALDO` o `FLUJO`) y archivo de origen |
 | `dim_rubro` | cuadro × código de rubro | Etiqueta limpia y literal, código reconstruido del prefijo (`1.1`, `III`, `c.1.2`), `nivel`, `rubro_padre_id`, `orden`, `signo` (sale de la fórmula del padre), `notas_pie` (los `(2) (3)` separados de la etiqueta) y `cuadra_con_hijos` (false si el rubro no es la suma de sus componentes, como la base monetaria) |
-| `dim_rama_bce` | rama literal | Las 9 ramas de la IED y TOTAL, con `rama_bce_norm`, la llave de `ref.puente_rama_bce_ciiu` (una rama puede tener varias secciones CIIU; no se reparte, BC13) |
+| `dim_rama_bce` | rama literal | Las 9 ramas de la IED y TOTAL, con `rama_bce_norm`, la llave de `puente_rama_bce_ciiu` (una rama puede tener varias secciones CIIU; no se reparte, BC13) |
 | `dim_pais_reportado` | nombre literal | Patrón G12: nombre tal cual, `tipo` (`PAIS`, `REGION`, `AGREGADO`) según la estructura del cuadro, `pais_id` (FK a `ref.dim_pais`) y `estado_resolucion` (`RESUELTA`, `PENDIENTE_REF` mientras `ref.dim_pais` no exista, `NO_RESUELTA` sin alias, `NO_APLICA` para regiones y agregados) |
 | `dim_instrumento_deuda` | sección × agrupación × instrumento | Instrumentos y deudores del movimiento de la deuda, descubiertos en la carga, con `nivel` (`INSTRUMENTO`, `SUBTOTAL`, `TOTAL_SECCION`, `TOTAL`) (BC15) |
 | `dim_concepto_deuda` | concepto | Las 25 columnas del movimiento de la deuda, con las variantes de encabezado como conceptos distintos (BC15) |
@@ -78,7 +78,7 @@ Ver `calidad_datos.md`.
 | Pedido | Detalle | Fuentes |
 |---|---|---|
 | `ref.dim_pais` + `ref.alias_pais` | **Aplicado** (empresas-ecuador, migración 17, 2026-12-02). Pedido conjunto con hogares: ISO 3166-1 numérico y alfa-3, nombre en español, y alias de nombres en español del BCE | IED por país, ITCER bilateral (y remesas en hogares) |
-| `ref.puente_rama_bce_ciiu` | **Aplicado** (2026-12-02; 19 pares, con la sección K para servicios prestados a las empresas). Las 9 ramas de la IED del BCE → sección CIIU 4 (BC-D4) | IED por rama |
+| `ref.puente_rama_bce_ciiu` | **Aplicado** (2026-12-02; desde el 2027-01-02 está en `banco_central`, BC18; 19 pares, con la sección K para servicios prestados a las empresas). Las 9 ramas de la IED del BCE → sección CIIU 4 (BC-D4) | IED por rama |
 | `ref.dim_fecha` desde 1927-01-01 | **Aplicado** (2026-12-02); la historia ya está en consumo. Antes empezaba en 2000-01-01. La historia anterior (reservas 1927–1999, deuda pública desde 1996) queda en staging hasta entonces (BC6, regla `BCE_F1`) | reservas, deuda externa |
 
 ## 7. Estado de implementación

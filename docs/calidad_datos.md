@@ -64,7 +64,7 @@ estaba); **WARN** publica y registra (contrato §5, G8).
 | `IED_T2` | Los cuatro trimestres suman el año, ±0,5 musd | WARN | `10` |
 | `IED_C1` | TOTAL por rama = TOTAL por país = inversión directa (pasivos) de la BdP normalizada, ±0,5 musd | WARN | `10` |
 | `IED_F1` | Frescura: el último trimestre de inversión directa tiene menos de 200 días | WARN | `10` |
-| `IED_R1` | Toda rama del BCE tiene correspondencia en `ref.puente_rama_bce_ciiu` | WARN | `10` |
+| `IED_R1` | Toda rama del BCE tiene correspondencia en `puente_rama_bce_ciiu` | WARN | `10`, `17` |
 | `REM_X1` | Desde 2025-T1, en trimestres completos: remesas de trabajadores de la BdP (crédito y débito) = suma de los 3 meses en `hogares.fact_remesas_mes` (`tipo_transaccion` RECIBIDAS y ENVIADAS), ±0,5 musd. Solo lectura sobre hogares | WARN | `06` |
 
 Además, la fuente `reservas` compara la RILD de `RI.xlsx` con el total RI y deja un aviso

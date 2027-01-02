@@ -47,6 +47,6 @@
 
 - `fact_inversion_directa_rama` y `fact_inversion_directa_pais`, con `flujo_neto_musd` =
   valor / 1000.
-- `dim_rama_bce` con puente a sección CIIU (`ref.puente_rama_bce_ciiu`, BC-D4).
+- `dim_rama_bce` con puente a sección CIIU (`banco_central.puente_rama_bce_ciiu`, BC18).
 - `dim_pais_reportado`: el `tipo` sale de la estructura (MAYÚSCULAS = agregado); los países
   se resuelven contra `ref.alias_pais`.
